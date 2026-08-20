@@ -1,0 +1,2056 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>转正答辩汇报 · 陈培炀 · Lazada Mobile Tech</title>
+
+<!-- CDN 依赖（失败时页面结构与文字仍可读，见文末降级脚本） -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+
+<style>
+/* ============ 关键布局 CSS：不依赖 Tailwind，CDN 失败时仍生效 ============ */
+/* Lazada 品牌设计 token（调研来源：Brandfetch #F85606 / 通用 App 橙 #F57224 / logo 心形橙→品红→蓝紫渐变 / wordmark 深蓝） */
+:root{
+  --lz-orange:#F57224;       /* 主色：Lazada 品牌橙 */
+  --lz-orange-deep:#F85606;  /* 深橙：hover / 强调 */
+  --lz-magenta:#F818A8;      /* logo 渐变中段：品红 */
+  --lz-violet:#6E2FF3;       /* logo 渐变尾段：蓝紫 */
+  --lz-navy:#1B2150;         /* wordmark 深蓝：标题 */
+  --grad-brand:linear-gradient(120deg,#FF9900 0%,#F85606 30%,#F818A8 68%,#6E2FF3 100%);
+  --grad-orange:linear-gradient(120deg,#FF9900,#F85606);
+  --bg:#FFFFFF;              /* 主底：白 */
+  --bg-soft:#FAF7F4;         /* 间隔底：暖浅灰 */
+  --card:#FFFFFF;
+  --line:#EDE8E4;
+  --ink:#23283D;             /* 正文深灰蓝 */
+  --ink-dim:#75798C;         /* 次级文字 */
+  --red:#E5484D;             /* 缺陷语义红 */
+  --shadow:0 8px 28px rgba(27,33,80,.08);
+}
+*{box-sizing:border-box}
+html{scroll-snap-type:y mandatory;scroll-behavior:smooth;scroll-padding-top:0}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-weight:400;
+}
+.screen{
+  min-height:100vh;scroll-snap-align:start;scroll-snap-stop:always;
+  display:flex;flex-direction:column;justify-content:safe center;
+  padding:56px 4.5vw 34px;position:relative;overflow:hidden;
+}
+.screen.alt{background:var(--bg-soft)}
+.disp{font-family:"Outfit","Noto Sans SC",sans-serif}
+/* 顶部导航 */
+#topnav{
+  position:fixed;top:0;left:0;right:0;z-index:50;
+  display:flex;align-items:center;gap:2px;overflow-x:auto;
+  padding:10px 16px;border-bottom:1px solid var(--line);
+  background:rgba(255,255,255,.86);backdrop-filter:blur(10px);
+  font-size:12.5px;white-space:nowrap;
+}
+#topnav .brand{
+  font-family:"Outfit","Noto Sans SC",sans-serif;font-weight:800;margin-right:14px;letter-spacing:.04em;flex-shrink:0;
+  background:var(--grad-brand);-webkit-background-clip:text;background-clip:text;color:transparent;
+}
+#topnav a{
+  color:var(--ink-dim);text-decoration:none;padding:4px 9px;border-radius:8px;flex-shrink:0;
+  transition:color .2s,background .2s;
+}
+#topnav a:hover{color:var(--lz-orange-deep)}
+#topnav a.active{color:#fff;background:var(--grad-orange);font-weight:500}
+/* 通用元素 */
+.kicker{
+  font-size:14.5px;letter-spacing:.32em;text-transform:uppercase;margin-bottom:14px;font-weight:700;
+  color:var(--lz-orange-deep);
+}
+.headline{font-size:clamp(28px,4.4vw,54px);font-weight:900;line-height:1.25;margin:0 0 10px;color:var(--lz-navy)}
+.accent{
+  background:var(--grad-brand);-webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.sub{color:var(--ink-dim);font-size:clamp(15px,1.5vw,19px);line-height:1.75}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 18px;
+  box-shadow:var(--shadow);transition:transform .25s,box-shadow .25s;
+}
+.card:hover{transform:translateY(-2px);box-shadow:0 14px 36px rgba(27,33,80,.11)}
+.badge{
+  display:inline-block;font-size:13.5px;letter-spacing:.12em;color:var(--ink-dim);
+  border:1px solid var(--line);border-radius:999px;padding:3px 12px;background:#fff;
+}
+.badge-brand{
+  color:#fff;border:none;background:var(--grad-orange);font-weight:500;letter-spacing:.08em;
+}
+/* 数值型 badge：多行长值降级为圆角矩形，主值加粗、字距收窄；值整行不换行，框随内容拉长 */
+.badge-metric{border-radius:10px;padding:3px 10px;letter-spacing:.02em;line-height:1.42;white-space:nowrap}
+.badge-metric b{font-weight:800}
+.placeholder-card{
+  border:1.5px dashed #F5B896;border-radius:16px;background:linear-gradient(180deg,#FFF8F2,#FFFDFB);
+  padding:34px;text-align:center;color:#B07A55;font-size:16.5px;letter-spacing:.1em;
+}
+.pending{color:var(--lz-orange-deep);border-bottom:1px dashed rgba(248,86,6,.45)}
+.footlink{font-size:14.5px;color:var(--ink-dim)}
+.footlink a{color:var(--lz-orange-deep);text-decoration:none;border-bottom:1px dotted var(--lz-orange-deep)}
+.footlink a:hover{color:var(--lz-magenta);border-bottom-color:var(--lz-magenta)}
+/* 屏 4 学习笔记分组卡：整卡为 <a>，跳转语雀分组目录 */
+a.note-card{display:flex;flex-direction:column;text-decoration:none;color:inherit;padding:12px 14px;cursor:pointer}
+.nc-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.nc-title{font-weight:700;font-size:17px;color:var(--lz-navy)}
+.nc-items{font-size:14px;color:var(--ink-dim);line-height:1.75;margin-bottom:8px;min-height:40px}
+.nc-foot{font-size:13.5px;color:var(--lz-orange-deep);border-top:1px dashed var(--line);padding-top:7px;margin-top:auto}
+.nc-link{white-space:nowrap}
+.num{font-family:"Outfit","Noto Sans SC",sans-serif;font-weight:800;color:var(--lz-orange-deep)}
+/* 背景装饰：极浅品牌渐变光斑 + 细点阵，产品页式留白 */
+.screen::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(27,33,80,.055) 1px,transparent 1px);
+  background-size:26px 26px;
+}
+.glow::after{
+  content:"";position:absolute;top:-28%;left:50%;transform:translateX(-50%);
+  width:76vw;height:64vh;pointer-events:none;filter:blur(10px);
+  background:
+    radial-gradient(ellipse 40% 46% at 30% 42%,rgba(245,114,36,.13),transparent 70%),
+    radial-gradient(ellipse 36% 42% at 62% 34%,rgba(248,24,168,.08),transparent 70%),
+    radial-gradient(ellipse 34% 40% at 82% 56%,rgba(110,47,243,.07),transparent 70%);
+}
+/* ===== 屏 6/8 组件：前后对照列表 / 语义红大数字 / 问题对策对位（下方 Mermaid 降级卡模式保留） ===== */
+.mini-kicker{font-size:14px;letter-spacing:.14em;font-weight:700;color:var(--ink-dim);margin:0 0 10px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.grid-5{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+/* 前后对照列表：存量困境（红）→ backfill → 补足环节（橙渐变）；固定三列不降级，minmax(0,·) 防内容撑破 */
+/* 分隔线：row-gap:1px 露出容器背景（线色），整行连续不断开；格子统一白底 */
+.map-list{display:grid;grid-template-columns:minmax(0,1fr) 80px minmax(0,1fr);align-items:stretch;max-width:1000px;
+  margin:22px auto 18px;background:var(--line);border:1px solid var(--line);border-radius:16px;
+  box-shadow:var(--shadow);overflow:hidden;row-gap:1px}
+.map-list > *{background:var(--card)}
+.map-head{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14.5px;font-weight:700;letter-spacing:.08em;
+  padding:11px 16px;color:var(--ink-dim)}
+.map-head::before{content:"";width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.map-head.bad{color:var(--red)}
+.map-head.bad::before{background:var(--red)}
+.map-head.fix{color:var(--lz-orange-deep)}
+.map-head.fix::before{background:var(--grad-orange)}
+.map-head.mid{justify-content:center;padding:9px 4px}
+.map-head.mid::before{content:none}
+.map-badge{display:inline-block;font-family:"Outfit","Noto Sans SC",sans-serif;font-weight:700;font-size:13.5px;
+  letter-spacing:.04em;color:#fff;background:var(--grad-orange);border-radius:999px;padding:3px 11px;
+  box-shadow:0 3px 10px rgba(248,86,6,.28)}
+.map-cell{padding:15px 16px;display:flex;flex-direction:column;align-items:center}
+/* 项目定位行：从痛点收束到实习项目本身（s4 尾，钩向 s5）；贴列表左缘，3px 橙竖线脚注语义 */
+.pos-line{max-width:1000px;margin:0 auto;padding:2px 0 2px 14px;border-left:3px solid var(--lz-orange);
+  font-size:15.5px;line-height:1.6;color:var(--ink)}
+.pos-line .pl-strong{font-weight:700;color:var(--lz-navy)}
+.pos-line .pl-dim{color:var(--ink-dim)}
+.map-arrow{display:flex;align-items:center;justify-content:center;color:var(--ink-dim);font-size:20px;line-height:1}
+.mc-title{display:flex;align-items:center;gap:9px;font-size:15.5px;font-weight:700;color:var(--lz-navy)}
+.mc-title::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--grad-orange);flex-shrink:0}
+.mc-note{font-size:15.5px;color:var(--ink-dim);line-height:1.55;margin-top:5px;text-align:center}
+.bad .mc-title::before{background:var(--red)}
+/* 基线缺陷大数字（语义红）与指标注释 */
+.num-bad{color:var(--red)}
+.stat-label{font-size:16px;font-weight:700;color:var(--lz-navy);margin-top:8px}
+.stat-note{font-size:15.5px;color:var(--ink-dim);line-height:1.45;margin-top:3px}
+.ord-bad{color:var(--red);font-weight:800;font-size:19px;line-height:1.4;flex-shrink:0}
+.step-pill.sm{display:inline-block;font-size:13.5px;padding:4px 11px;margin-top:11px;white-space:normal}
+@media (max-width:920px){
+  .grid-5,.grid-4{grid-template-columns:repeat(2,1fr)}
+}
+/* Mermaid 降级容器：CDN 失败时由脚本切换为 grid 显示 */
+.mermaid-fb{display:none;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+.flow-step{background:#FFF8F2;border:1px solid #F8DCC8;border-radius:12px;padding:16px 18px;position:relative}
+.flow-step b{display:block;font-size:16.5px;color:var(--lz-orange-deep);margin-bottom:6px}
+.flow-step span{font-size:15px;color:var(--ink-dim);line-height:1.7}
+/* 标题前置艺术编号（Outfit 800 + 品牌渐变文字） */
+.hnum{font-family:"Outfit","Noto Sans SC",sans-serif;font-weight:800;font-size:.58em;margin-right:.3em;vertical-align:.1em;letter-spacing:.02em;background:var(--grad-brand);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* ===== 屏 2 个人介绍卡：整图 contain（不裁切、不变形），圆角卡片化融入页面语言 ===== */
+.intro-frame{display:flex;align-items:center;justify-content:center;width:100%}
+.intro-img{display:block;width:auto;height:auto;max-width:min(1560px,100%);max-height:calc(100vh - 210px);background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+/* 四阶段进度条（stage stepper） */
+.stepper{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.step-pill{font-size:14.5px;letter-spacing:.03em;color:var(--ink-dim);border:1px solid var(--line);
+  border-radius:999px;padding:5px 14px;background:#fff;white-space:nowrap;transition:transform .2s}
+.step-pill.on{color:#fff;background:var(--grad-orange);border-color:transparent;font-weight:700;
+  box-shadow:0 4px 14px rgba(248,86,6,.28)}
+/* 阶段范围徽章（一句话范围） */
+.scope-chip{
+  display:inline-flex;align-items:center;gap:6px;font-size:15px;color:var(--lz-navy);
+  border:1px solid var(--line);border-radius:10px;padding:6px 13px;background:#fff;
+  box-shadow:0 2px 8px rgba(27,33,80,.05);margin:2px 6px 2px 0;
+}
+.scope-chip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--grad-orange);flex-shrink:0}
+/* 指标槽位待测徽章（Lazada 风格） */
+.badge-pending{color:var(--lz-orange-deep);border:1px solid rgba(248,86,6,.35);background:rgba(245,114,36,.08);margin:2px 2px 0 0}
+/* ===== 屏 3 组件：实习 Timeline（目标卡垂线 + 时间轴 + 阶段箭头条 + 关键词卡） ===== */
+.tl-cards{position:relative;height:134px;margin-top:2px}
+.tl-pin{position:absolute;top:0;bottom:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
+.tl-card{width:100%;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:7px 11px;font-size:14.5px;line-height:1.45;text-align:left}
+.tl-card b{color:var(--lz-navy)}
+.tl-tag{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.06em;border-radius:999px;padding:2px 9px;margin-bottom:5px}
+.tl-tag.t1{color:var(--lz-navy);background:#E9EDF8}
+.tl-tag.t2{color:#fff;background:var(--grad-orange)}
+.tl-tag.t3{color:var(--lz-violet);background:#E7E0FC}
+.tl-conn{flex:1;width:2px;margin-top:7px;border-radius:2px}
+.tl-axis{position:relative;height:28px}
+.tl-axis .tl-bar{position:absolute;left:6px;right:10px;top:5px;height:2px;background:#CBD0DE}
+.tl-axis .tl-dot{position:absolute;left:0;top:1px;width:10px;height:10px;border-radius:50%;background:#9AA1B8}
+.tl-axis .tl-arrow{position:absolute;right:0;top:0;width:0;height:0;border-left:11px solid #CBD0DE;border-top:6px solid transparent;border-bottom:6px solid transparent}
+.tl-tick{position:absolute;top:0;transform:translateX(-50%);text-align:center;font-size:13.5px;color:var(--ink-dim);white-space:nowrap}
+.tl-tick::before{content:"";display:block;width:1.5px;height:6px;background:#B9BFD0;margin:2px auto 2px}
+.tl-fork{display:inline-block;background:#FFF1E7;border:1px solid #F5B896;color:var(--lz-orange-deep);border-radius:999px;padding:1px 8px;font-size:13px;font-weight:700}
+.tl-groups{display:flex;margin:10px 0 5px;font-size:13.5px;font-weight:700;letter-spacing:.1em}
+.tl-groups>span{display:block;text-align:center;padding-bottom:4px;border-bottom:2px solid}
+.tl-groups .g1{color:var(--lz-navy);border-color:#C7CEE8}
+.tl-groups .g2{color:var(--lz-orange-deep);border-color:#F6C08D}
+.tl-chev{display:flex}
+.tl-seg{flex:1 1 0;min-width:0;position:relative;margin-left:-15px;padding:8px 14px 8px 24px;min-height:44px;display:flex;flex-direction:column;justify-content:center;text-align:center;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%,16px 50%)}
+.tl-seg.first{margin-left:0;padding-left:14px;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%)}
+.tl-seg .n{font-size:15px;font-weight:800;color:var(--lz-navy);line-height:1.3}
+.tl-seg .d{font-size:12.5px;color:rgba(35,40,61,.62);margin-top:3px;letter-spacing:.02em}
+.tl-keys{display:flex}
+.tl-kcol{flex:1 1 0;min-width:0;margin-left:-15px;padding:0 16px 0 21px;display:flex;flex-direction:column;gap:5px}
+.tl-kcol.first{margin-left:0;padding-left:0}
+.tl-k{border-radius:10px;padding:4px 8px;font-size:13.5px;line-height:1.42;text-align:center}
+.tl-k b{color:var(--lz-navy)}
+@media (max-width:920px){.tl-scroll{overflow-x:auto;padding-bottom:6px}.tl-min{min-width:960px}}
+/* ===== 阶段屏组件：背景/需求/路线三列 + 指标表 + spec 前后对比框 ===== */
+.stage-cols{display:grid;grid-template-columns:1.05fr .9fr 1.15fr;gap:12px;margin:10px 0 10px}
+.mtable.dense th{padding:5px 10px}
+.mtable.dense td{padding:4px 10px}
+.stage-col{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 16px 11px;box-shadow:var(--shadow)}
+.stage-tag{display:inline-block;font-size:13.5px;font-weight:700;letter-spacing:.1em;padding:3px 11px;border-radius:999px;margin-bottom:8px}
+.stage-tag.prob{color:var(--red);border:1px solid rgba(229,72,77,.32);background:rgba(229,72,77,.05)}
+.stage-tag.need{color:var(--lz-navy);border:1px solid var(--line);background:#FAF7F4}
+.stage-tag.route{color:#fff;background:var(--grad-orange);box-shadow:0 3px 10px rgba(248,86,6,.25)}
+.stage-col ul{margin:0;padding-left:0;list-style:none;font-size:15px;line-height:1.5;color:var(--ink)}
+.stage-col li{position:relative;padding-left:14px;margin-bottom:6px}
+.stage-col li:last-child{margin-bottom:0}
+.stage-col li::before{content:"";position:absolute;left:1px;top:7px;width:6px;height:6px;border-radius:50%;background:var(--grad-orange)}
+.stage-col li b{color:var(--lz-navy)}
+/* 路线步骤链 */
+.rstep{display:flex;gap:8px;align-items:flex-start;margin-bottom:5px}
+.rstep:last-child{margin-bottom:0}
+.rstep .rn{font-family:"Outfit","Noto Sans SC",sans-serif;font-weight:800;color:var(--lz-orange-deep);font-size:15.5px;line-height:1.55;flex-shrink:0}
+.rstep .rt{font-size:15px;line-height:1.42;color:var(--ink)}
+.rstep .rt b{color:var(--lz-navy);font-weight:700}
+.rsub{font-size:13.5px;font-weight:700;color:var(--lz-orange-deep);letter-spacing:.08em;margin:7px 0 6px}
+.rsub:first-of-type{margin-top:0}
+/* 效果区头部与布局 */
+.eff-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:2px 0 6px}
+.eff-head .mini-kicker{margin:0}
+.eff-note{font-size:14px;color:var(--ink-dim);text-align:right}
+.eff-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:14px;align-items:start}
+/* 指标表 */
+.mtable{width:100%;border-collapse:separate;border-spacing:0;font-size:14.5px;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.mtable th{background:#FAF7F4;color:var(--ink-dim);font-weight:700;text-align:center;padding:4px 9px;font-size:13.5px;letter-spacing:.05em}
+.mtable td{padding:3px 9px;border-top:1px solid var(--line);color:var(--ink);line-height:1.4;vertical-align:middle;text-align:center}
+.mtable tr:first-child td{border-top:none}
+.mtable .mtd-dim{color:var(--ink-dim);font-size:14px}
+.mtd-what{font-size:14.5px;color:var(--ink);line-height:1.5}
+.mtd-how{font-size:13.5px;color:var(--ink-dim);line-height:1.5;margin-top:2px}
+.mtd-how::before{content:"口径 · ";color:var(--lz-orange-deep);font-weight:700}
+/* 历史参考脚注条 */
+.hist-ref{margin-top:9px;font-size:14px;color:var(--ink-dim);border-left:3px solid var(--line);padding:2px 0 2px 12px;line-height:1.45}
+.hist-ref b{color:var(--lz-orange-deep);font-family:"Outfit","Noto Sans SC",sans-serif;font-weight:800}
+/* 消融总览紧凑块（效果表后附块） */
+.abl-wrap{margin-top:9px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
+.abl-title{font-size:13.5px;font-weight:700;letter-spacing:.07em;color:var(--ink-dim);background:#FAF7F4;padding:3px 10px;line-height:1.45}
+.abl-row{display:flex;align-items:center;gap:8px;padding:2px 10px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.45;flex-wrap:wrap}
+.abl-row .abl-name{color:var(--lz-navy);font-weight:700;white-space:nowrap;flex-shrink:0}
+.abl-row .abl-val{color:var(--ink);flex:1;min-width:180px}
+.abl-row .abl-badge{flex-shrink:0;color:#fff;background:var(--grad-orange);border-radius:999px;padding:1px 9px;font-size:13px;font-weight:700;white-space:nowrap}
+/* spec 前后对比框 */
+.cmp-card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:12px 14px}
+.cmp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.cmp-tag{font-size:13px;font-weight:700;letter-spacing:.06em;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.cmp-tag.before{color:var(--red);border:1px solid rgba(229,72,77,.32);background:rgba(229,72,77,.05)}
+.cmp-tag.after{color:#fff;background:var(--grad-orange)}
+.cmp-title{font-size:14.5px;font-weight:700;color:var(--lz-navy);text-align:center;line-height:1.4}
+.spec-cmp{display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);align-items:stretch}
+.cmp-box{border:1.5px dashed #F5B896;border-radius:12px;background:linear-gradient(180deg,#FFF8F2,#FFFDFB);padding:9px 12px;min-height:110px}
+.cmp-box b{display:block;font-size:14.5px;color:var(--lz-navy);margin-bottom:5px;line-height:1.45}
+.cmp-box p{margin:0;font-size:14px;color:#B07A55;line-height:1.6}
+.cmp-box .cmp-slot{display:inline-block;margin-top:7px}
+.cmp-arrow{display:flex;align-items:center;justify-content:center;color:var(--lz-orange-deep);font-size:18.5px}
+.cmp-foot{margin:9px 0 0;font-size:13.5px;color:var(--ink-dim);line-height:1.55}
+/* 案例引用 spec 原文片段（等宽引用块） */
+.cmp-pre{margin:5px 0 0;padding:4px 8px;font-family:"SF Mono",Menlo,Consolas,"Noto Sans SC",monospace;font-size:12.5px;line-height:1.5;color:#6E4F33;background:#FFF9F4;border:1px solid #F2DFCC;border-radius:8px;white-space:pre-wrap;word-break:break-all}
+/* 三方判别卡（屏 13）：数字汇总行 + D/S/C 角色块 + 判定条 */
+.tri-sum{margin:0 0 5px;font-size:14px;color:var(--ink);line-height:1.5;background:#FAF7F4;border-radius:8px;padding:4px 10px}
+.tri-kick{margin:6px 0 4px;font-size:13.5px;font-weight:700;letter-spacing:.05em;color:var(--ink-dim)}
+.tri-role{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:6px 9px;margin-bottom:6px;background:#fff}
+.tri-role p{margin:0;font-size:13.5px;line-height:1.45;color:var(--ink)}
+.tri-tag{flex-shrink:0;display:inline-block;font-size:13px;font-weight:800;letter-spacing:.04em;border-radius:6px;padding:2px 8px;min-width:46px;text-align:center}
+.tri-role.d{border-color:#C7CEE8}.tri-role.d .tri-tag{color:#fff;background:var(--lz-navy)}
+.tri-role.s{border-color:#F8DCC8}.tri-role.s .tri-tag{color:#fff;background:var(--grad-orange)}
+.tri-role.c{border-color:#DCD4F8}.tri-role.c .tri-tag{color:#fff;background:var(--lz-violet)}
+.tri-verdict{display:flex;gap:8px;align-items:flex-start;border-radius:10px;padding:7px 9px;background:linear-gradient(180deg,#FFF8F2,#FFFDFB);border:1.5px dashed #F5B896}
+.tri-verdict .tri-tag{color:var(--lz-orange-deep);background:#FFE9D2}
+.tri-verdict p{margin:0;font-size:13.5px;line-height:1.45;color:var(--ink)}
+/* 沉降/归属案例组件（屏 11/13）：三色分组徽章、杂质条目、去向对照、新场景网格 */
+.wg-gtag{display:inline-block;flex-shrink:0;font-size:12px;font-weight:800;letter-spacing:.04em;border-radius:6px;padding:2px 7px;color:#fff}
+.wg-gtag.biz{background:var(--grad-orange)}
+.wg-gtag.hub{background:var(--lz-violet)}
+.wg-gtag.nonbiz{background:var(--ink-dim)}
+.wg-grp{padding:4px 0 0;margin-top:4px;border-top:1px dashed #F2DFCC}
+.wg-grp:first-of-type{border-top:none;margin-top:4px;padding-top:0}
+.wg-grp-name{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:800;color:var(--lz-navy);margin-bottom:2px}
+.wg-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin:0 4px 0 10px;vertical-align:1px}
+.wg-dot.biz{background:var(--lz-orange-deep)}.wg-dot.hub{background:var(--lz-violet)}.wg-dot.nonbiz{background:var(--ink-dim)}
+.wg-line{display:block}
+.wg-line::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.wg-line.biz::before{background:var(--lz-orange-deep)}
+.wg-line.hub::before{background:var(--lz-violet)}
+.wg-line.nonbiz::before{background:var(--ink-dim)}
+.wg-imp{margin-top:4px;padding-top:4px;border-top:1px dashed #F2DFCC}
+.wg-imp-name{margin:0 0 2px;font-size:13px;font-weight:800;color:var(--red)}
+.wg-sec{margin:9px 0 4px;font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--ink-dim)}
+.wg-tag{display:inline-block;font-weight:800;font-size:12px;border-radius:5px;padding:1px 6px;color:#fff;margin-right:4px}
+.wg-tag.a{background:var(--lz-navy)}.wg-tag.b{background:var(--lz-orange-deep)}.wg-tag.c{background:var(--lz-violet)}
+/* 已实测大数字横条 */
+.win-strip{display:flex;align-items:center;gap:13px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:9px 16px;margin-bottom:10px}
+.win-strip .wnum{font-family:"Outfit","Noto Sans SC",sans-serif;font-weight:800;font-size:clamp(19px,1.9vw,25px);color:var(--lz-orange-deep);white-space:nowrap}
+.win-strip .warrow{color:var(--ink-dim);font-size:20px}
+.win-strip .wlabel{font-size:14px;color:var(--ink);line-height:1.5}
+.win-strip .wlabel b{color:var(--lz-navy)}
+/* AI 认识卡：品牌渐变描边 */
+.ai-card{border-radius:16px;padding:15px 18px;box-shadow:var(--shadow);border:1.5px solid transparent;
+  background:linear-gradient(#fff,#fff) padding-box,var(--grad-brand) border-box}
+@media (max-width:920px){.stage-cols,.eff-grid{grid-template-columns:1fr}}
+/* ===== 屏 17 指标口径表（左·简洁）+ 外层逐轮数据主表（右）：M 编号一一对应 ===== */
+.ort-def .mtd-how{display:none}  /* 拆屏后高度紧张：定义表口径行隐藏，作用说明保留 */
+.s9-metrics{display:grid;grid-template-columns:1fr 1.3fr;gap:10px;align-items:start}
+.s9-concl{margin:2px 0 6px;padding:6px 14px;border-radius:12px;background:linear-gradient(120deg,#FFF3E8,#FBEEF9);border:1px solid #F5D9C8;font-size:15px;color:var(--ink);line-height:1.5}
+.s9-concl b{color:var(--lz-orange-deep)}
+.stage-strip{display:grid;grid-template-columns:1.05fr 1fr 1.15fr;gap:12px;margin:8px 0 10px}
+.ss-col{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 13px;box-shadow:var(--shadow);min-width:0}
+.ss-col p{margin:5px 0 0;font-size:13.5px;line-height:1.5;color:var(--ink)}
+.ss-col p b{color:var(--lz-navy)}
+.s9-leftcol{display:flex;flex-direction:column;gap:12px;min-width:0}
+.ort td.v{text-align:left}
+.ort th.r3,.ort td.r3{background:#FFF6EF}
+.ort td{padding-top:2.5px;padding-bottom:2.5px;line-height:1.35}
+.ort td.v b{color:var(--lz-navy)}
+.ort .mno,.ort-def .mno{font-family:"Outfit","Noto Sans SC",sans-serif;font-weight:700;color:var(--lz-orange-deep);text-align:center;white-space:nowrap}
+.ort td.dash{color:#C9CEDA;text-align:center}
+.ort-def td{padding:3px 8px}
+.ort-def .mtd-what{font-size:14px}
+.ort-def .mtd-how{font-size:12.5px;line-height:1.45}
+.s9-leftcol .cmp-box{min-height:0}
+.s9b-case .cmp-pre{font-size:11.5px;line-height:1.5}
+@media (max-width:920px){.s9-metrics{grid-template-columns:1fr}}
+/* ===== 屏 3 时间线第三分组（交易组实践段）配色 ===== */
+.tl-groups .g-mid{color:#1E7A4F;border-color:#B9DFC8}
+/* ===== 屏 5 自动化测试（交易组）组件 ===== */
+.at-pipe{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin:7px 0 2px}
+.at-node{font-size:13px;font-weight:700;color:var(--lz-navy);background:#FFF1E7;border:1px solid #F8DCC8;border-radius:7px;padding:2px 8px;white-space:nowrap}
+.at-arr{color:var(--ink-dim);font-size:13px}
+.at-img{border:1px solid var(--line);border-radius:10px;background:#fff;object-fit:contain;width:100%;display:block}
+.at-cap{font-size:12.5px;color:var(--ink-dim);text-align:center;margin-top:3px;line-height:1.4}
+.at-scenes{margin:6px 0 0;padding:0;list-style:none}
+.at-scenes li{position:relative;padding-left:11px;font-size:13.5px;line-height:1.55;color:var(--ink);margin-bottom:4px}
+.at-scenes li::before{content:"";position:absolute;left:0;top:6px;width:5px;height:5px;border-radius:50%;background:var(--grad-orange)}
+.at-scenes li b{color:var(--lz-navy)}
+.layer-row{display:flex;gap:8px;align-items:flex-start;padding:4px 0;border-top:1px dashed var(--line)}
+.layer-row.first{border-top:none}
+.layer-tag{flex-shrink:0;font-size:12.5px;font-weight:800;color:#fff;background:var(--grad-orange);border-radius:6px;padding:2px 8px;min-width:92px;text-align:center;white-space:nowrap}
+.layer-row p{margin:0;font-size:13.5px;line-height:1.5;color:var(--ink)}
+.layer-row p b{color:var(--lz-navy)}
+/* ===== 屏 7 backfill 流程总览组件（8 Task 仿流程图框体 + 图注） ===== */
+.pl-frame{border:1.5px solid var(--line);border-radius:16px;background:#fff;box-shadow:var(--shadow);padding:12px 16px}
+.pl-frame-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:9px}
+.pl-frame-title{font-size:14.5px;font-weight:800;letter-spacing:.06em;color:var(--lz-navy)}
+.pl-frame-title::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--grad-orange);margin-right:7px;vertical-align:1px}
+.pl-frame-note{font-size:13px;color:var(--ink-dim)}
+.pl-flow{display:flex;align-items:stretch}
+.pl-node{flex:1 1 0;min-width:0}
+.pl-pill{display:block;text-align:center;font-size:13px;font-weight:800;color:var(--lz-navy);background:#FFF1E7;border:1px solid #F5B896;border-radius:9px;padding:5px 2px;white-space:nowrap;overflow:hidden}
+.pl-pill .tno{color:var(--lz-orange-deep);font-family:"Outfit","Noto Sans SC",sans-serif;margin-right:3px}
+.pl-pill.loop{background:var(--grad-orange);color:#fff;border-color:transparent;box-shadow:0 3px 10px rgba(248,86,6,.28)}
+.pl-pill.loop .tno{color:#fff}
+.pl-arrow{flex-shrink:0;align-self:flex-start;margin-top:7px;padding:0 2px;color:var(--ink-dim);font-size:13.5px}
+.pl-keys{margin:6px 1px 0;padding:0;list-style:none}
+.pl-keys li{position:relative;padding-left:8px;font-size:12.5px;line-height:1.45;color:var(--ink);margin-bottom:2px}
+.pl-keys li::before{content:"";position:absolute;left:0;top:5px;width:4px;height:4px;border-radius:50%;background:var(--grad-orange)}
+.pl-keys li b{color:var(--lz-navy)}
+.pl-bottom{display:flex;gap:12px;margin-top:11px;align-items:stretch}
+.pl-outer{flex:1 1 0;min-width:0;background:#FAF7F4;border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.pl-outer-title{font-size:13.5px;font-weight:800;color:var(--lz-navy);margin-bottom:2px}
+.pl-outer-flow{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-top:5px}
+.pl-legend{flex-shrink:0;width:44%;background:linear-gradient(180deg,#FFF8F2,#FFFDFB);border:1px solid #F2DFCC;border-radius:12px;padding:8px 12px}
+.pl-legend-title{font-size:13.5px;font-weight:800;color:var(--lz-orange-deep);letter-spacing:.06em;margin-bottom:4px}
+.pl-gloss{margin:0;padding:0;list-style:none;columns:2;column-gap:14px}
+.pl-gloss li{font-size:12.5px;line-height:1.5;color:var(--ink);margin-bottom:3px;break-inside:avoid}
+.pl-gloss li b{color:var(--lz-navy)}
+/* ===== 执行主体标识徽章：CLI 确定性 / LLM 语义 / 协同 / 人工（流程总览与流程图共用） ===== */
+.exec-tag{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.04em;border-radius:5px;padding:1px 6px;white-space:nowrap;vertical-align:1px}
+.exec-tag.cli{color:#fff;background:var(--lz-navy)}
+.exec-tag.llm{color:#fff;background:var(--lz-violet)}
+.exec-tag.both{color:#fff;background:var(--grad-orange)}
+.exec-tag.human{color:var(--lz-orange-deep);background:#FFE9D2;border:1px solid #F5B896}
+.pl-role{margin:4px 1px 0;font-size:12px;line-height:1.5;color:var(--ink-dim)}
+.pl-role .exec-tag{margin-left:3px}
+/* ===== 屏 5 前序实践：测试 Agent 五层完整流程图（右栏） ===== */
+.taf-io{font-size:12.5px;color:var(--lz-navy);background:#FAF7F4;border:1px dashed var(--line);border-radius:8px;padding:4px 9px;text-align:center;line-height:1.5}
+.taf-io b{color:var(--lz-orange-deep)}
+.taf-layer{border:1.5px solid #F5B896;border-radius:11px;background:linear-gradient(180deg,#FFF8F2,#FFFDFB);padding:6px 10px 7px}
+.taf-layer.core{border:1.5px solid transparent;background:linear-gradient(#FFFBF7,#FFF4EA) padding-box,var(--grad-brand) border-box}
+.taf-layer.cond{border-style:dashed}
+.taf-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.taf-tag{flex-shrink:0;font-size:12px;font-weight:800;color:#fff;background:var(--grad-orange);border-radius:6px;padding:2px 7px;white-space:nowrap}
+.taf-title{font-size:13.5px;font-weight:800;color:var(--lz-navy)}
+.taf-role{margin-left:auto;font-size:11px;color:var(--ink-dim)}
+.taf-body{font-size:12.5px;line-height:1.55;color:var(--ink);margin-top:3px}
+.taf-body b{color:var(--lz-navy)}
+.taf-inner{display:flex;align-items:stretch;gap:4px;margin-top:4px}
+.taf-step{flex:1;min-width:0;background:#fff;border:1px solid #F2DFCC;border-radius:8px;padding:3px 5px;text-align:center}
+.taf-step b{display:block;font-size:12px;color:var(--lz-orange-deep);margin-bottom:1px}
+.taf-step span{font-size:11px;color:var(--ink-dim);line-height:1.4;display:block}
+.taf-arr{text-align:center;color:var(--ink-dim);font-size:13.5px;line-height:1.3;padding:1px 0}
+.taf-arr .br-lab{font-size:11px;background:#FAF7F4;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--ink-dim)}
+.taf-mem{font-size:12px;color:var(--ink-dim);margin-top:3px;line-height:1.45}
+.taf-mem b{color:var(--lz-navy)}
+/* ===== 屏 16 双 skill 流程 / 屏 19 双环结构 ===== */
+.skf-card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:11px 13px;display:flex;flex-direction:column}
+.skf-io{font-size:12.5px;color:var(--lz-navy);background:#FAF7F4;border:1px dashed var(--line);border-radius:8px;padding:4px 9px;text-align:center;line-height:1.45}
+.skf-step{border:1.5px solid #F5B896;border-radius:10px;background:linear-gradient(180deg,#FFF8F2,#FFFDFB);padding:4px 8px 5px}
+.skf-step.cli{border-color:#C7CEE8;background:linear-gradient(180deg,#F6F8FD,#FCFDFF)}
+.skf-step.mix{border-color:#DCCDFA;background:linear-gradient(180deg,#FAF7FF,#FDFCFF)}
+.skf-head{display:flex;align-items:center;gap:6px}
+.skf-no{font-family:"Outfit","Noto Sans SC",sans-serif;font-weight:800;font-size:13px;color:var(--lz-orange-deep)}
+.skf-step.cli .skf-no{color:var(--lz-navy)}
+.skf-step.mix .skf-no{color:var(--lz-violet)}
+.skf-name{font-size:13.5px;font-weight:800;color:var(--lz-navy)}
+.skf-head .exec-tag{margin-left:auto}
+.skf-step p{margin:2px 0 0;font-size:12.5px;line-height:1.5;color:var(--ink)}
+.skf-step p b{color:var(--lz-navy)}
+.skf-arr{text-align:center;color:var(--ink-dim);font-size:13px;line-height:1.25;padding:1px 0}
+.dl-outer{border:2px dashed #C9A6F5;border-radius:16px;background:linear-gradient(180deg,#FCFAFF,#FFF);padding:9px 12px 10px}
+.dl-outer-title{font-size:14.5px;font-weight:800;color:var(--lz-violet);letter-spacing:.04em;margin-bottom:6px}
+.dl-inner{border:1.5px solid #F5B896;border-radius:13px;background:#FFFDFB;padding:7px 10px 8px;margin:7px 0}
+.dl-inner-title{font-size:13.5px;font-weight:800;color:var(--lz-orange-deep);letter-spacing:.04em;margin-bottom:4px}
+.dl-step{display:flex;gap:7px;align-items:flex-start;padding:2px 0}
+.dl-no{flex-shrink:0;font-family:"Outfit","Noto Sans SC",sans-serif;font-weight:800;font-size:12.5px;color:#fff;background:var(--grad-orange);border-radius:6px;padding:1.5px 7px;margin-top:1px;white-space:nowrap}
+.dl-no.olt{background:var(--lz-violet)}
+.dl-step p{margin:0;font-size:13px;line-height:1.55;color:var(--ink)}
+.dl-step p b{color:var(--lz-navy)}
+.dl-exit{margin-top:5px;font-size:12.5px;color:var(--ink-dim);border-top:1px dashed #F2DFCC;padding-top:4px;line-height:1.5}
+.dl-exit b{color:var(--lz-orange-deep)}
+/* P0–P6 路由表（屏 19 双环图内嵌） */
+.dl-rt{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;margin:3px 0 2px;background:#fff;border:1px solid #F2DFCC;border-radius:8px;overflow:hidden}
+.dl-rt th{background:#FFF1E7;color:var(--ink-dim);font-weight:700;text-align:left;padding:2px 7px;font-size:11px;letter-spacing:.04em}
+.dl-rt td{padding:2px 7px;border-top:1px solid #F8E7D8;color:var(--ink);line-height:1.4;vertical-align:top}
+.dl-rt .p{font-family:"Outfit","Noto Sans SC",sans-serif;font-weight:800;color:var(--lz-orange-deep);white-space:nowrap}
+.dl-rt .a{white-space:nowrap;font-weight:700;color:var(--lz-navy)}
+/* ===== 屏 14 阶段 2 机制展开：13 判据表 / 7 机制 / 四路分流 ===== */
+.crit{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+.crit th{background:#FAF7F4;color:var(--ink-dim);font-weight:700;text-align:left;padding:3px 7px;font-size:11px;letter-spacing:.04em}
+.crit td{padding:2.5px 7px;border-top:1px solid var(--line);color:var(--ink);line-height:1.4;vertical-align:middle}
+.crit td.cn{white-space:nowrap;font-weight:700;color:var(--lz-navy)}
+.crit td.hit{text-align:center;font-family:"Outfit","Noto Sans SC",sans-serif;font-weight:700;color:var(--lz-orange-deep);white-space:nowrap}
+.mech{display:flex;gap:7px;align-items:flex-start;padding:2.5px 0;border-top:1px dashed var(--line)}
+.mech:first-of-type{border-top:none}
+.mech .mno{flex-shrink:0;font-size:11px;font-weight:800;color:#fff;background:var(--lz-violet);border-radius:5px;padding:1.5px 6px;margin-top:1px;white-space:nowrap}
+.mech p{margin:0;font-size:12.5px;line-height:1.5;color:var(--ink)}
+.mech p b{color:var(--lz-navy)}
+@media (max-width:920px){.skf-2col,.dl-2col{grid-template-columns:1fr !important}}
+@media (max-width:920px){.resp-2col{grid-template-columns:1fr !important}}
+@media (max-width:768px){.screen{padding:96px 5vw 48px}}
+</style>
+</head>
+
+<body>
+
+<!-- ======================= 顶部固定章节导航 ======================= -->
+<nav id="topnav">
+  <span class="brand">转正汇报</span>
+  <a href="#s1">封面</a>
+  <a href="#s-intro">个人介绍</a>
+  <a href="#s2">Timeline</a>
+  <a href="#s3">前期学习</a>
+  <a href="#s-autotest">自动化测试</a>
+  <a href="#s4">项目背景</a>
+  <a href="#s-flow">流程总览</a>
+  <a href="#s5">接手基线</a>
+  <a href="#s-speccmp">产物对照</a>
+  <a href="#s6">成果·阶段1</a>
+  <a href="#s6b">阶段1·消融案例</a>
+  <a href="#s7">成果·阶段2</a>
+  <a href="#s7b">阶段2·案例对照</a>
+  <a href="#s7-mech">阶段2·机制展开</a>
+  <a href="#s8">成果·阶段3</a>
+  <a href="#s8-flow">阶段3·双skill流程</a>
+  <a href="#s9">成果·阶段4</a>
+  <a href="#s9b">阶段4·修复案例</a>
+  <a href="#s9-loop">阶段4·双环结构</a>
+  <a href="#s10">成果·开销汇总</a>
+  <a href="#s12">收获</a>
+  <a href="#s13">总结</a>
+  <a href="#s14">展望</a>
+</nav>
+
+<main>
+
+<!-- ======================= 屏 1 · 封面（已填充，文字不变） ======================= -->
+<section id="s1" class="screen glow">
+  <div style="max-width:1000px;margin:0 auto;text-align:center;position:relative">
+    <p class="kicker">Lazada Mobile Tech · 2026 实习转正</p>
+    <h1 class="headline disp" style="font-size:clamp(34px,5.4vw,64px)">
+      转正<span class="accent">答辩汇报</span>
+    </h1>
+    <p class="sub" style="margin-top:18px">前期参与交易组购物车自动化测试框架 · 主线负责 lazspec Backfill——让 AI 读懂存量代码</p>
+
+    <div style="margin-top:44px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center">
+      <span class="badge badge-brand">陈培炀 · iOS 端 AI 工程方向</span>
+      <span class="badge">团队：Lazada Mobile Tech</span>
+      <span class="badge">主管：静古</span>
+      <span class="badge">导师：澎少</span>
+      <span class="badge">实习时间：2026.05.25 起</span>
+      <span class="badge">答辩日期：2026.08.18</span>
+    </div>
+
+    <p class="footlink" style="margin-top:52px">↓ 方向键 / PgDn 翻页 · 顶部导航跳转</p>
+  </div>
+</section>
+
+<!-- ======================= 屏 2 · 个人介绍（新人报告卡整图 contain：不裁切、不变形，圆角卡片化融入页面） ======================= -->
+<section id="s-intro" class="screen alt">
+  <div class="intro-frame">
+    <img class="intro-img" src="https://img.lazcdn.com/us/media/a7134b1830ade716068fac5f2d6ee9cc-5760-3240.jpg" alt="个人介绍 · 陈培炀（既弦）：Lazada Technology Mobile Tech，AI 应用开发方向；暨南大学自动化本科，华南理工大学电子信息硕士，实习经历树根互联平台组后端开发">
+  </div>
+</section>
+
+<!-- ======================= 屏 3 · 实习 Timeline（已填充：目标卡 + 时间轴 + 阶段箭头条 + 关键词卡） ======================= -->
+<section id="s2" class="screen">
+  <div style="max-width:1140px;margin:0 auto;width:100%">
+    <p class="kicker">Timeline</p>
+    <h2 class="headline disp"><span class="hnum">03.</span>实习时间线</h2>
+    <p class="sub" style="margin-bottom:8px;font-size:16px">三段历程：<b style="color:var(--lz-navy)">基础知识学习</b> → <b style="color:var(--lz-navy)">交易组购物车自动化测试实践</b> → <b style="color:var(--lz-navy)">lazspec backfill 项目开发</b>（阶段 1~4 与下方成果屏一一对应）；当前处于迭代完善期，未收口</p>
+
+    <div class="tl-scroll">
+    <div class="tl-min">
+
+      <!-- 目标卡：悬于时间轴上方，垂线落到对应时间点 -->
+      <div class="tl-cards">
+        <div class="tl-pin" style="left:10%;width:270px">
+          <div class="tl-card">
+            <span class="tl-tag t1">🌟 目标 O1 · 学习期</span>
+            <div>补齐 <b>Android / iOS</b> 双端基础与<b>客户端开发工具链</b>认知，产出可运行安卓 demo <b>minilazada_demo</b></div>
+          </div>
+          <span class="tl-conn" style="background:#B3BCE0"></span>
+        </div>
+        <div class="tl-pin" style="left:50%;width:330px">
+          <div class="tl-card">
+            <span class="tl-tag t2">🌟 目标 O2 · 项目开发</span>
+            <div>06 底 fork 接手 backfill v1 骨架：链路可跑、产出不可用 → 按<b>四阶段</b>改造为可量化、可收敛的质量流水线</div>
+          </div>
+          <span class="tl-conn" style="background:var(--lz-orange)"></span>
+        </div>
+        <div class="tl-pin" style="left:83%;width:280px">
+          <div class="tl-card">
+            <span class="tl-tag t3">🚩 里程碑 · 当前</span>
+            <div><b>28 commits · 净增约 +13.1 万行 · 两仓</b>（lazspec + plugin），backfill 全链路改造落地</div>
+          </div>
+          <span class="tl-conn" style="background:#C9A6F5"></span>
+        </div>
+      </div>
+
+      <!-- 时间轴：起点圆点 + 终点箭头 + 关键时点刻度 -->
+      <div class="tl-axis">
+        <span class="tl-bar"></span>
+        <span class="tl-dot"></span>
+        <span class="tl-arrow"></span>
+        <span class="tl-tick" style="left:12px">入职</span>
+        <span class="tl-tick" style="left:24%"><span class="tl-fork">06-26 fork 接手</span></span>
+        <span class="tl-tick" style="left:32%">7月</span>
+        <span class="tl-tick" style="left:65%">8月</span>
+        <span class="tl-tick" style="left:82%">现在</span>
+      </div>
+
+      <!-- 三段历程分组标线 -->
+      <div class="tl-groups">
+        <span class="g1" style="flex:1.3">基础知识学习</span>
+        <span class="g-mid" style="flex:1.5">交易组实践</span>
+        <span class="g2" style="flex:8.9">lazspec backfill 项目开发（阶段 1~4）</span>
+      </div>
+
+      <!-- 阶段箭头条：与成果四阶段一一对应（阶段 3/4 时间交叠，见底部注） -->
+      <div class="tl-chev">
+        <div class="tl-seg first" style="flex-grow:1.9;background:#EAEEF8">
+          <span class="n">基础知识学习</span><span class="d">05-25 ~ 06 中</span>
+        </div>
+        <div class="tl-seg" style="flex-grow:1.6;background:#DFF0E6">
+          <span class="n">自动化测试框架</span><span class="d">交易组 · 06 中~06 底</span>
+        </div>
+        <div class="tl-seg" style="flex-grow:1.55;background:#FFE9CC">
+          <span class="n">基础能力建设</span><span class="d">阶段 1 · 07-06~23</span>
+        </div>
+        <div class="tl-seg" style="flex-grow:1.75;background:#FFD9CB">
+          <span class="n">覆盖面提升与去杂质</span><span class="d">阶段 2 · 07-23~30</span>
+        </div>
+        <div class="tl-seg" style="flex-grow:1.75;background:#F9D2E9">
+          <span class="n">产物质量检测</span><span class="d">阶段 3 · 07-30 起</span>
+        </div>
+        <div class="tl-seg" style="flex-grow:1.85;background:#DFD8FA">
+          <span class="n">迭代优化机制</span><span class="d">阶段 4 · 持续推进</span>
+        </div>
+        <div class="tl-seg" style="flex-grow:1.5;background:#EFF0F4">
+          <span class="n">当前·<br>迭代完善期</span><span class="d">方案待审 · 未收口</span>
+        </div>
+      </div>
+
+      <!-- 关键词卡：按阶段分列，与箭头条等比对齐 -->
+      <div class="tl-keys">
+        <div class="tl-kcol first" style="flex-grow:1.9">
+          <div class="tl-k" style="background:#F3F5FC"><b>Android / iOS</b><br>双端基础笔记</div>
+          <div class="tl-k" style="background:#F3F5FC">客户端工具：<b>摩天轮 ·</b><br><b>UT/ABtest · mtop</b></div>
+          <div class="tl-k" style="background:#F3F5FC"><b>LAHomepage · CART</b><br>框架初步认识</div>
+          <div class="tl-k" style="background:#F3F5FC">安卓 demo <b>minilazada_demo</b></div>
+        </div>
+        <div class="tl-kcol" style="flex-grow:1.6">
+          <div class="tl-k" style="background:#EAF6EF">购物车组件 <b>3 源 · 4 渲染</b> 全解析</div>
+          <div class="tl-k" style="background:#EAF6EF"><b>17 条</b> mock 链路 T01–T17</div>
+          <div class="tl-k" style="background:#EAF6EF">测试 Agent<br><b>五层架构</b>方案</div>
+          <div class="tl-k" style="background:#EAF6EF"><b>9 个</b>开源框架<br>调研选型</div>
+        </div>
+        <div class="tl-kcol" style="flex-grow:1.55">
+          <div class="tl-k" style="background:#FFF5E8"><b>LPA split</b><br>确定性拆分</div>
+          <div class="tl-k" style="background:#FFF5E8">全节点<br><b>名称亲和力</b>软边</div>
+          <div class="tl-k" style="background:#FFF5E8"><b>utility</b><br>待定池多轮回收</div>
+          <div class="tl-k" style="background:#FFF5E8">compose<br><b>函数级过滤</b></div>
+        </div>
+        <div class="tl-kcol" style="flex-grow:1.75">
+          <div class="tl-k" style="background:#FFEEE8">nonBiz <b>13 判据</b> + <b>LLM 二审</b></div>
+          <div class="tl-k" style="background:#FFEEE8">动态边解析 <b>7 种机制</b></div>
+          <div class="tl-k" style="background:#FFEEE8"><b>三概念分立</b><br>双轨<b>受控回灌</b></div>
+        </div>
+        <div class="tl-kcol" style="flex-grow:1.75">
+          <div class="tl-k" style="background:#FDE9F4"><b>fact-doc-generator</b><br>独立信源基准</div>
+          <div class="tl-k" style="background:#FDE9F4">锚点<b>三级校验</b>加门禁</div>
+          <div class="tl-k" style="background:#FDE9F4"><b>spec-quality-eval</b><br>九维评分</div>
+        </div>
+        <div class="tl-kcol" style="flex-grow:1.85">
+          <div class="tl-k" style="background:#EFEBFC"><b>verify 内层 loop</b> · P0–P6 路由</div>
+          <div class="tl-k" style="background:#EFEBFC"><b>targeted-fix</b> 定点修<br><b>re-compose</b> 重写</div>
+          <div class="tl-k" style="background:#EFEBFC"><b>refine-spec</b> 外层循环</div>
+          <div class="tl-k" style="background:#EFEBFC"><b>三层收敛</b> + 三护栏</div>
+        </div>
+        <div class="tl-kcol" style="flex-grow:1.5">
+          <div class="tl-k" style="background:#F6F7F9">方案<b>待领导审查</b></div>
+          <div class="tl-k" style="background:#F6F7F9">消融开关<b>待上云</b></div>
+          <div class="tl-k" style="background:#F6F7F9">双层 loop 与双 skill <b>持续迭代</b></div>
+        </div>
+      </div>
+
+    </div>
+    </div>
+
+    <div class="pos-line" style="margin-top:14px">注：阶段 1~4 与下方成果屏（屏 10–19）一一对应；阶段 3、4 自 07-30 起交织推进、含当前未提交改动——项目处于<span class="pl-strong">迭代完善期</span>，未收口</div>
+  </div>
+</section>
+
+<!-- ======================= 屏 4 · 前期学习 + demo 录屏（已填充：左栏标题+2×2 语雀分组卡 · 右栏通栏竖屏录屏） ======================= -->
+<section id="s3" class="screen alt">
+  <div style="max-width:1080px;margin:0 auto;width:100%">
+    <!-- 两栏：左栏标题 + 2×2 语雀笔记分组卡（整卡点击跳转语雀目录，aliyuque 内网）；右栏竖屏 demo 录屏通栏（本地文件，与 HTML 同目录分发） -->
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:22px;align-items:stretch">
+      <div style="display:flex;flex-direction:column">
+        <p class="kicker">Onboarding</p>
+        <h2 class="headline disp" style="font-size:clamp(27px,3.4vw,43px)"><span class="hnum">04.</span>前期学习与上手 Demo</h2>
+        <p class="sub" style="margin-bottom:16px">学习笔记按系列沉淀于语雀（<b style="color:var(--lz-navy)">4 个系列 · 29 篇</b>），覆盖双端基础、平台工具链与业务框架，卡片可跳转对应语雀目录</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1">
+          <a class="card note-card" href="https://aliyuque.antfin.com/tmglobal/lu95yq/amevhq07kz1zlvo4" target="_blank" rel="noopener">
+            <div class="nc-head"><span class="nc-title">Android 基础</span><span class="badge">10 篇</span></div>
+            <div class="nc-items">Activity / Fragment 等组件 · View 与 RecyclerView · Service / WorkManager · 网络请求与持久化</div>
+            <div class="nc-foot">含「总结与心得」篇 · <span class="nc-link">语雀查看 →</span></div>
+          </a>
+          <a class="card note-card" href="https://aliyuque.antfin.com/tmglobal/lu95yq/fzngzw7gihpal0a9" target="_blank" rel="noopener">
+            <div class="nc-head"><span class="nc-title">iOS 基础</span><span class="badge">5 篇</span></div>
+            <div class="nc-items">OC 语言核心 · 视图与页面 · 容器与列表 · 数据流转与通用机制</div>
+            <div class="nc-foot">含「LAHomepage 架构导读」篇 · <span class="nc-link">语雀查看 →</span></div>
+          </a>
+          <a class="card note-card" href="https://aliyuque.antfin.com/tmglobal/lu95yq/ft6xwot859r34rr3" target="_blank" rel="noopener">
+            <div class="nc-head"><span class="nc-title">Lazada 平台开发</span><span class="badge">8 篇</span></div>
+            <div class="nc-items">壳工程 Gradle 指南 · 摩天轮 / Orange / UTABTest 三件套 · mtop 请求与模版 · 购物车代码解析</div>
+            <div class="nc-foot">含 iOS 环境搭建验证 demo · <span class="nc-link">语雀查看 →</span></div>
+          </a>
+          <a class="card note-card" href="https://aliyuque.antfin.com/tmglobal/lu95yq/ri5pgbzrx5grslv5" target="_blank" rel="noopener">
+            <div class="nc-head"><span class="nc-title">Agent 基础</span><span class="badge">6 篇</span></div>
+            <div class="nc-items">Agent 构建方法论 · OpenSpec v1.x.x 快速入门 · 候选框架调研对比（Research） · AppAgent 框架学习 · Mobile-Agent-E 源码分析 · Android AI 测试框架设计（Design · v0）</div>
+            <div class="nc-foot">兼为测试 Agent 方案与 backfill 工具链打底 · <span class="nc-link">语雀查看 →</span></div>
+          </a>
+        </div>
+      </div>
+      <div class="card" style="text-align:center;padding:14px 16px;display:flex;flex-direction:column;justify-content:center">
+        <video controls preload="metadata" style="height:66vh;aspect-ratio:1080/2400;max-width:100%;display:block;margin:0 auto;border-radius:10px;background:#000">
+          <source src="https://v.lazcdn.com/media_video/16aa5f65e2314f47351b4b2f60d14ba2.mp4" type="video/mp4">
+          您的浏览器不支持 video 标签。
+        </video>
+        <p class="footlink" style="margin-top:8px">minilazada_demo 演示录屏 · 点击播放</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 屏 5 · 前序实践：交易组购物车自动化测试框架（06 中 ~ 06 底，backfill 之前） ======================= -->
+<section id="s-autotest" class="screen">
+  <div style="max-width:1180px;margin:0 auto;width:100%">
+    <!-- 仿屏 4 模版：左栏标题 + 2×2 框体 · 右栏测试 Agent 完整流程图 -->
+    <div class="resp-2col" style="display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:20px;align-items:stretch">
+      <div style="display:flex;flex-direction:column;min-width:0">
+        <p class="kicker">Pre-backfill · 交易组实践</p>
+        <h2 class="headline disp" style="font-size:clamp(25px,3.1vw,39px)"><span class="hnum">05.</span>前序实践：购物车自动化测试框架参与</h2>
+        <p class="sub" style="font-size:15px;line-height:1.7;margin-bottom:14px">2026.06 中 ~ 06 底（接手 backfill 之前），在交易组参与购物车方向自动化测试框架前期工作，沿「组件理解 → 用例编写 → 方案与调研」三步推进。</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;flex:1">
+          <div class="card" style="padding:11px 13px">
+            <div class="mc-title" style="margin-bottom:5px">① 购物车组件梳理 · 构建与渲染</div>
+            <p class="stat-note" style="font-size:13px;margin-top:0">通读 Ultron 协议下购物车组件链路，产出《Structure 分区组件全解析》（10 个分区逐组件字段与要点）：</p>
+            <div class="at-pipe" style="margin-top:5px">
+              <span class="at-node">Mtop JSON</span><span class="at-arr">→</span>
+              <span class="at-node">Factory 创建</span><span class="at-arr">→</span>
+              <span class="at-node">ParseIntercept 加工</span><span class="at-arr">→</span>
+              <span class="at-node">SegmentFilter 分区</span><span class="at-arr">→</span>
+              <span class="at-node">VH / DX 渲染</span>
+            </div>
+            <div style="margin-top:7px;display:flex;flex-wrap:wrap;gap:4px">
+              <span class="badge badge-metric"><b>10</b> 个 Structure 分区</span>
+              <span class="badge badge-metric">创建 <b>3</b> 源 · 渲染 <b>4</b> 方式</span>
+              <span class="badge badge-metric"><b>6</b> mtop · <b>16</b> LazTradeAction</span>
+            </div>
+          </div>
+          <div class="card" style="padding:11px 13px">
+            <div class="mc-title" style="margin-bottom:5px">② mock 测试链路 T01–T17</div>
+            <p class="stat-note" style="font-size:13px;margin-top:0"><b style="color:var(--lz-navy)">17 条链路</b> · per-step / merged 双模式 · EasyMock（ats2.0）注入，代表链路：</p>
+            <ul class="at-scenes" style="margin-top:4px">
+              <li><b>T03</b> 数量变更全周期：+1 → −1 → 减 0 删除弹窗 → 库存 floatTips</li>
+              <li><b>T04</b> 三级勾选联动：商品 → 整店 → 全选金额联动</li>
+              <li><b>T17</b> 错误矩阵：分流五路径 + Session 失效 + JSON 异常</li>
+            </ul>
+            <p class="stat-note" style="font-size:12.5px;margin-top:5px">覆盖核查四维 <b style="color:var(--lz-orange-deep)">100%</b>：9+1 ViewHolder · 16 Action · 6 mtop · 11 响应分区</p>
+          </div>
+          <div class="card" style="padding:11px 13px">
+            <div class="mc-title" style="margin-bottom:5px">③ 开源测试 Agent 框架调研</div>
+            <p class="stat-note" style="font-size:13px;margin-top:0"><b style="color:var(--lz-navy)">9 个候选框架</b>（Tier 1 ×5 / Tier 2 ×4）→ 结论：<b style="color:var(--lz-navy)">不基于单一框架二次开发</b>，分模块借鉴 + Python 重写整合。</p>
+            <p class="stat-note" style="font-size:12.5px;margin-top:5px">借鉴：AppAgent 数字标签 · Mobile-Agent 反思机制 · Arbigent 图像断言 / 场景图 · Mobilerun Provider 抽象</p>
+          </div>
+          <div class="card" style="padding:11px 13px">
+            <div class="mc-title" style="margin-bottom:5px">④ 测试 Agent 方案设计（v0 五层架构）</div>
+            <ul class="at-scenes" style="margin-top:2px">
+              <li><b>输入降维</b>：代码模块定位 + PRD，用户只声明「测什么」不写步骤</li>
+              <li><b>单 Agent 多模式</b>：感知 → 决策 → 执行 ⇄ 记忆主循环</li>
+              <li><b>差异化</b>：AI 图像断言三态判定，文本断言兜底</li>
+            </ul>
+            <p class="stat-note" style="font-size:12.5px;margin-top:5px"><b style="color:var(--lz-orange-deep)">完整五层流程见右图 →</b></p>
+          </div>
+        </div>
+      </div>
+      <!-- 右栏：测试 Agent 完整流程图（依据 docs/自动化测试/designagent v0 整理，在架构草图基础上补全输入契约与分支去向） -->
+      <div class="card" style="padding:11px 14px;display:flex;flex-direction:column;min-width:0;justify-content:center">
+        <div class="mc-title" style="margin-bottom:6px">测试 Agent 完整流程 · v0 五层架构</div>
+        <div class="taf-io">输入：<b>case.yaml</b>（模块定位 + PRD）· <b>.autotest.toml</b>（Provider / 设备 / 阈值）</div>
+        <div class="taf-arr">↓</div>
+        <div class="taf-layer">
+          <div class="taf-head"><span class="taf-tag">L1 · Plan</span><span class="taf-title">用例生成</span><span class="taf-role">主循环前一次性运行</span></div>
+          <div class="taf-body">模块静态解析（aapt 提取 manifest · dumpsys 列举 Activity）+ PRD 章节切片 → <b>Plan Prompt 单次生成</b>场景列表（goal + expected + depends_on）</div>
+        </div>
+        <div class="taf-arr">↓</div>
+        <div class="taf-layer core">
+          <div class="taf-head"><span class="taf-tag">L2 · Act</span><span class="taf-title">Agent 主循环 ⭐ 核心</span><span class="taf-role">按 depends_on 拓扑序逐场景</span></div>
+          <div class="taf-inner">
+            <div class="taf-step"><b>Perception</b><span>a11y 树 + 截图双通道 · 元素数字标注指代</span></div>
+            <div class="taf-step"><b>Decision · LLM</b><span>统一 Provider 抽象 → JSON 动作（thought / action / target / value）</span></div>
+            <div class="taf-step"><b>Action</b><span>uiautomator2 主通道 · raw adb 兜底</span></div>
+          </div>
+          <div class="taf-mem">⇄ <b>Memory</b>：trace.jsonl 逐步留痕 · 动作后 sleep + 截图 hash 校验，连续无变化触发 <b>Stuck 检测</b>重新规划</div>
+        </div>
+        <div class="taf-arr">↓</div>
+        <div class="taf-layer">
+          <div class="taf-head"><span class="taf-tag">L3 · Verify</span><span class="taf-title">结果判定</span><span class="taf-role">三态 pass / fail / uncertain</span></div>
+          <div class="taf-body"><b>AI 图像断言（核心差异化）</b>：动作前后截图 + 期望 → LLM 判定 + 置信度（低于 0.7 归 uncertain，可接人工审核）；<b>文本断言兜底</b>（assert_text 直匹配，不调 LLM）</div>
+        </div>
+        <div class="taf-arr"><span class="br-lab">fail → 进入诊断 ｜ pass / uncertain → 直出报告</span></div>
+        <div class="taf-layer cond">
+          <div class="taf-head"><span class="taf-tag">L4 · Diagnose</span><span class="taf-title">失败诊断（仅 fail 触发）</span></div>
+          <div class="taf-body">trace.jsonl 全步收集 → <b>Reflection Prompt</b>：根因一句话 + 层级定位（推理 / 执行 / 判定）+ 修复建议</div>
+        </div>
+        <div class="taf-arr">↓</div>
+        <div class="taf-layer">
+          <div class="taf-head"><span class="taf-tag">L5 · Report + CLI</span><span class="taf-title">配套产出</span></div>
+          <div class="taf-body">静态 <b>HTML 报告</b>（摘要 / 步骤时间线 / 前后截图 / 失败诊断）· <b>CLI 命令树</b>：run · plan · replay · report · doctor · config</div>
+        </div>
+        <p class="at-cap" style="margin-top:7px">依据《测试 Agent 方案设计 v0》（docs/自动化测试/designagent）整理 · 在架构草图基础上补全输入契约与分支去向</p>
+      </div>
+    </div>
+
+    <div class="pos-line" style="margin-top:12px">与 backfill 主线的衔接：组件级行为理解对应 spec 的 Scenario 粒度，自动化测试是 backfill 产物（spec 场景描述）的<span class="pl-strong">下游消费方之一</span></div>
+    <p class="footlink" style="margin-top:8px;text-align:right">详见语雀 <a href="#">§1.4 前序参与</a></p>
+  </div>
+</section>
+
+<!-- ======================= 屏 6 · 项目背景（已填充） ======================= -->
+<section id="s4" class="screen glow">
+  <div style="max-width:1080px;margin:0 auto;width:100%">
+    <p class="kicker">Why · 项目背景</p>
+    <h2 class="headline disp"><span class="hnum">06.</span>数百个存量模块，<span class="accent">spec 近乎为零</span></h2>
+    <!-- 说明段拆两段居中：第一句痛点定性 / 第二句影响范围，句界=行界，段间隙 8px（<1/3 行高）形成分组 -->
+    <p class="sub" style="max-width:800px;margin:0 auto;text-align:center;line-height:1.7;font-size:17px;color:var(--ink)">Lazada 移动端大仓历经多年迭代，沉淀数百个历史模块，其中大部分仍在线上承载核心业务，但长期缺乏 spec 维护。</p>
+    <p class="sub" style="max-width:800px;margin:8px auto 0;text-align:center;line-height:1.7;font-size:17px;color:var(--ink)">变更比对、drift 检测、测试用例生成以模块已有 spec 为前提，存量代码上这些环节整体缺位。</p>
+
+    <!-- 前后对照：存量困境 → backfill 生成 spec 后补足（红 = 缺陷 / 橙 = 补足） -->
+    <div class="map-list">
+      <div class="map-head bad">存量模块上的连锁后果</div>
+      <div class="map-head mid"><span class="map-badge">backfill</span></div>
+      <div class="map-head fix">spec 补齐后 · 能力恢复</div>
+
+      <div class="map-cell bad">
+        <div class="mc-title">变更比对绕过 spec</div>
+        <div class="mc-note">提案缺 Delta 基线，只能直接改代码</div>
+      </div>
+      <div class="map-arrow" aria-hidden="true">➜</div>
+      <div class="map-cell">
+        <div class="mc-title">Delta 变更比对</div>
+        <div class="mc-note">提案基于已有 spec 生成精确 Delta</div>
+      </div>
+
+      <div class="map-cell bad">
+        <div class="mc-title">drift 偏离无从发现</div>
+        <div class="mc-note">没有 spec 可比对，漂移静默累积</div>
+      </div>
+      <div class="map-arrow" aria-hidden="true">➜</div>
+      <div class="map-cell">
+        <div class="mc-title">drift 偏离检测</div>
+        <div class="mc-note">落盘 spec 与源码比对，漂移即时可见</div>
+      </div>
+
+      <div class="map-cell bad">
+        <div class="mc-title">测试用例反推代码</div>
+        <div class="mc-note">缺行为基准，从代码现状反推用例</div>
+      </div>
+      <div class="map-arrow" aria-hidden="true">➜</div>
+      <div class="map-cell">
+        <div class="mc-title">测试用例生成</div>
+        <div class="mc-note">以 spec 行为描述为依据生成用例</div>
+      </div>
+    </div>
+
+    <div class="pos-line"><span class="pl-strong">spec-backfill</span> 项目为此而立：从存量代码逆向生成 spec，补齐历史模块的行为描述与变更基线<span class="pl-dim">——2026.06 由本人接手</span></div>
+
+    <p class="footlink" style="margin-top:18px;text-align:right">详见语雀 <a href="#">§1.1 项目背景</a></p>
+  </div>
+</section>
+
+<!-- ======================= 屏 7 · backfill 全流程总览（改进后）：8 Task 仿流程图框体 + 图注 ======================= -->
+<section id="s-flow" class="screen">
+  <div style="max-width:1280px;margin:0 auto;width:100%">
+    <p class="kicker">Pipeline · 流程总览</p>
+    <h2 class="headline disp" style="font-size:clamp(25px,3.1vw,39px);margin-bottom:6px"><span class="hnum">07.</span>改进后的 backfill 全流程：存量代码 → 可用 spec</h2>
+    <p class="sub" style="font-size:15.5px;line-height:1.7;margin-bottom:12px">按 lazspec-generate SKILL 的 <b style="color:var(--lz-navy)">8 个 Task</b> 编排：T1–T4 把散落函数划分为能力单元，T5 逐 cap 生成 draft-spec，T6 质量循环收敛，T7 定稿落盘，T8 清理。分工原则一条——<b style="color:var(--lz-navy)">确定性计算收归 CLI 本地执行，LLM 只在结构护栏内做语义判定</b>。</p>
+
+    <div class="pl-frame">
+      <div class="pl-frame-head">
+        <span class="pl-frame-title">backfill 任务流水线 · 8 Task（仿流程图）</span>
+        <span class="pl-frame-note">工作区 openspec/backfill/ · 编排中枢 backfill_task.md · 产物 specs/backfill/{lib}-{cap}/spec.md</span>
+        <span class="pl-frame-note">执行主体：<span class="exec-tag cli">CLI</span> 确定性本地执行 · <span class="exec-tag llm">LLM</span> 语义判定 · <span class="exec-tag both">CLI+LLM</span> 协同 · <span class="exec-tag human">人工</span> 在回路确认</span>
+      </div>
+      <div class="pl-flow">
+        <div class="pl-node">
+          <span class="pl-pill"><span class="tno">T1</span>Pre-Extract</span>
+          <p class="pl-role">作用 · 整库函数抽成结构化候选集（后续环节输入契约）<span class="exec-tag both">CLI+LLM</span></p>
+          <ul class="pl-keys">
+            <li>CLI 确定性生成候选集 + <b>1 次 LLM 判别</b>保留/排除 + 命名</li>
+            <li>产出 mobile-lib-structure.json</li>
+          </ul>
+        </div>
+        <span class="pl-arrow">→</span>
+        <div class="pl-node">
+          <span class="pl-pill"><span class="tno">T2</span>Cluster</span>
+          <p class="pl-role">作用 · 函数按调用关系聚簇，业务/设施/枢纽三池分流<span class="exec-tag both">CLI+LLM</span></p>
+          <ul class="pl-keys">
+            <li><b>codegraph 预检</b>：索引不足即中止，坏输入不放行</li>
+            <li><b>nonBiz 分池</b>：13 判据 + LLM 二审，业务 / 设施 / 枢纽分流</li>
+            <li><b>LPA + 亲和软边 + 确定性拆分</b>：同输入必同输出</li>
+            <li><b>utility 待定池</b>：碎片 / 超额簇回收不丢弃</li>
+          </ul>
+        </div>
+        <span class="pl-arrow">→</span>
+        <div class="pl-node">
+          <span class="pl-pill"><span class="tno">T3</span>Validate</span>
+          <p class="pl-role">作用 · 判决簇边界，合并/拆分/丢弃裁量成 cap<span class="exec-tag both">CLI+LLM</span></p>
+          <ul class="pl-keys">
+            <li>LLM 边界校验 <b>3 轮</b>：APPROVE / MERGE / SPLIT / DISCARD</li>
+            <li>产出 validated-clusters.json</li>
+          </ul>
+        </div>
+        <span class="pl-arrow">→</span>
+        <div class="pl-node">
+          <span class="pl-pill"><span class="tno">T4</span>Name</span>
+          <p class="pl-role">作用 · cap 定名经人确认，定名后才允许生成<span class="exec-tag human">LLM+人工</span></p>
+          <ul class="pl-keys">
+            <li>cap 命名 + <b>人在回路</b>确认</li>
+            <li>定名后才进入生成</li>
+          </ul>
+        </div>
+        <span class="pl-arrow">→</span>
+        <div class="pl-node">
+          <span class="pl-pill"><span class="tno">T5</span>Compose</span>
+          <p class="pl-role">作用 · 逐 cap 生成 draft-spec（产物诞生点）<span class="exec-tag both">CLI+LLM</span></p>
+          <ul class="pl-keys">
+            <li>逐 cap <b>LLM 实时推理</b>生成，禁模板拼接</li>
+            <li>四型模板 + <b>17 条 guards</b> 硬校验</li>
+            <li><b>动态边 / 行为链</b>注入 bundle，补齐跨模块交互</li>
+          </ul>
+        </div>
+        <span class="pl-arrow">→</span>
+        <div class="pl-node">
+          <span class="pl-pill loop"><span class="tno">T6</span>质量循环 ⟳</span>
+          <p class="pl-role">作用 · 评分→修复迭代，不达标不出流水线<span class="exec-tag both">CLI+LLM</span></p>
+          <ul class="pl-keys">
+            <li><b>verify</b> 5 维评分 + 语义检测，问题定位到条目</li>
+            <li><b>P0–P6 路由</b>：targeted-fix 定点修 / re-compose 重写</li>
+            <li>轮次预算 / 平台期 / 回滚<b>三护栏</b>收敛</li>
+            <li>6.5 <b>refine</b> 跨 spec 全局精修</li>
+          </ul>
+        </div>
+        <span class="pl-arrow">→</span>
+        <div class="pl-node">
+          <span class="pl-pill"><span class="tno">T7</span>Write-spec</span>
+          <p class="pl-role">作用 · 合格 draft 定稿落盘为正式 spec<span class="exec-tag cli">CLI</span></p>
+          <ul class="pl-keys">
+            <li>定稿落盘 specs/backfill/ 目录，与正向生成区分来源</li>
+          </ul>
+        </div>
+        <span class="pl-arrow">→</span>
+        <div class="pl-node">
+          <span class="pl-pill"><span class="tno">T8</span>清理</span>
+          <p class="pl-role">作用 · 审计文件归档，中间产物清理<span class="exec-tag cli">CLI</span></p>
+          <ul class="pl-keys">
+            <li>迁移审计文件 + 清理中间产物</li>
+          </ul>
+        </div>
+      </div>
+      <div class="pl-bottom">
+        <div class="pl-outer">
+          <div class="pl-outer-title">外层评估 · 第二条质量链路（可选启用）</div>
+          <div class="pl-outer-flow">
+            <span class="at-node">fact-doc-generator：语雀需求 → 事实文档，断言锚定源码 <span class="exec-tag both">CLI+LLM</span></span><span class="at-arr">→</span>
+            <span class="at-node">spec-quality-eval：对照代码证据九维盲评 <span class="exec-tag both">CLI+LLM</span></span><span class="at-arr">→</span>
+            <span class="at-node">未达 grade A/B 则 evalFeedback 驱动 T6 重入（outer_max_rounds 限轮） <span class="exec-tag cli">CLI</span></span>
+          </div>
+          <p class="stat-note" style="font-size:13px;margin-top:6px">独立于 verify 内层循环：评审基准来自语雀需求记录而非生成输入，评审与生成不同源。</p>
+        </div>
+        <div class="pl-legend">
+          <div class="pl-legend-title">图注 · 基础概念</div>
+          <ul class="pl-gloss">
+            <li><b>spec / OpenSpec</b>：模块行为规格文档（Requirement + Scenario 结构）</li>
+            <li><b>cap</b>：能力单元，功能内聚的一组函数，spec 生成的基本单位</li>
+            <li><b>codegraph</b>：代码调用图索引服务，聚类的数据源</li>
+            <li><b>LPA</b>：标签传播聚类算法，按调用关系把函数分簇</li>
+            <li><b>动态边</b>：delegate / 通知等运行时分发补出的调用边，静态图原本不可见</li>
+            <li><b>行为链回灌</b>：跨模块「触发 → 响应」关系写回生成输入</li>
+            <li><b>verify</b>：逐 cap 百分制评分 + 结构化 hint</li>
+            <li><b>双层 loop</b>：内层逐 cap 修复循环 + 外层全局评估精修</li>
+            <li><b>fact-doc / spec-eval</b>：独立评估基准（事实文档）与九维评分工具</li>
+            <li><b>lazspec</b>：spec 驱动研发变更管理 CLI，本流程为其 backfill 子命令族</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <p class="hist-ref">改造归属：T2–T4 聚类重建 → 阶段 1（屏 10–11）· T2 分池 + T5 注入 → 阶段 2（屏 12–14）· 外层评估体系 → 阶段 3（屏 15–16）· T6 双层 loop → 阶段 4（屏 17–19）</p>
+    <p class="footlink" style="margin-top:8px;text-align:right">详见语雀 <a href="#">§1.5 全流程总览与基础概念</a></p>
+  </div>
+</section>
+<!-- ======================= 屏 8 · 产物对照：同一 cap（jfy-recommend-sdk）改动生效前后 spec 片段对照 ======================= -->
+<section id="s-speccmp" class="screen">
+  <div style="max-width:1140px;margin:0 auto;width:100%">
+    <p class="kicker">Project · 产物对照</p>
+    <h2 class="headline disp" style="font-size:clamp(25px,3.1vw,39px);margin-bottom:6px"><span class="hnum">08.</span>同一 cap 的 spec 产物：改动生效前 → 生效后</h2>
+    <p class="sub" style="font-size:15.5px;line-height:1.7;margin-bottom:12px">以 <b style="color:var(--lz-navy)">jfy-recommend-sdk</b>（猜你喜欢推荐流接入）为样本：左为接手时 v1 骨架产物（openspec_v1.0/backfill_v0.1 归档），右为四阶段改动全部生效后的当前产物（openspec/backfill 现行版），均逐字摘自对应 spec 文件。</p>
+
+    <div class="win-strip">
+      <span class="wnum">94 行 → 225 行</span>
+      <span class="warrow">·</span>
+      <span class="wlabel"><b>5 Req / 12 Scenario / 2 Entity → 6 Req / 22 Scenario / 3 Entity</b></span>
+      <span class="warrow">·</span>
+      <span class="wlabel">新增结构：<b>跨池调用边 20 行 + 接口清单 3 组 · Technical Notes · 链裁决 3 条 · KNOWN-GAP 5 条 · Confidence 逐条证据</b></span>
+    </div>
+
+    <div class="cmp-card">
+      <div class="cmp-head">
+        <span class="cmp-tag before">改动生效前 · v1 骨架产物</span>
+        <span class="cmp-title">spec 原文片段对照（节选 · 逐字未改）</span>
+        <span class="cmp-tag after">全部改动生效后 · 当前产物</span>
+      </div>
+      <div class="spec-cmp">
+        <div class="cmp-box">
+          <b>v0.1 产物 · 推荐数据请求与回调渲染（Requirement 原文）</b>
+          <p>全篇无方法级锚点、无跨池依赖、无置信度声明——GWT 停在叙述层</p>
+          <pre class="cmp-pre">### Requirement: 推荐数据请求与回调渲染
+The system SHALL 初始化推荐 SDK 并向主视图注入推荐服务，
+发起分页推荐请求并在回调中将推荐数据交付列表渲染。
+
+#### Scenario: 推荐请求成功回调
+- GIVEN 推荐 SDK 返回某一页有效推荐数据
+- WHEN 请求回调触发
+- THEN 系统 renders 该页推荐商品并 updates 当前页码</pre>
+          <p style="margin-top:6px">数据从哪来、走哪个方法、分支条件是什么，均未落到代码</p>
+        </div>
+        <div class="cmp-arrow">➜</div>
+        <div class="cmp-box">
+          <b>当前产物 · 同域 Scenario 落到方法级锚点与分支条件</b>
+          <pre class="cmp-pre">#### Scenario: 缓存打底与服务端数据的竞争展示
+- GIVEN 首页 2.0 接口回包成功且 JFY 当前无数据，本地存在磁盘缓存
+- WHEN 数据加载入口先后以缓存模式（cacheStatus=1）与网络模式
+  （cacheStatus=0）被触发
+- THEN renders 磁盘缓存首屏数据先行打底（缓存读取入口 marks
+  dataFrom=cache；缓存不存在时 returns 内置打底文件数据）…网络
+  数据到达后 renders 最新数据（先到先展示，规避 mtop 1.0 请求
+  期间推荐区无内容的空窗）</pre>
+          <p class="wg-sec">跨池调用边（节选 2 / 20 行）</p>
+          <pre class="cmp-pre">LAHPRNewJfySdkManager.-loadDataIfNeed:… → infra-core · LAHPRBizUtils.-isJfyRequestParallel
+LAHPRJFYElevatorGuideView.-trackCloseEvent → 外部 SDK · LAUUserTrack.-clickEventWithPageName:…</pre>
+          <p class="wg-sec">Confidence 逐条证据（节选）</p>
+          <pre class="cmp-pre">推荐数据的按需加载与并行实验注入: high — loadDataIfNeed 源码
+三分支逐行验证 + 行为链 saveLabValueToUserDefault 佐证</pre>
+        </div>
+      </div>
+      <p class="cmp-foot">对照口径：两版描述同一份源码，变化在结构与证据——Scenario 12 → 22，场景从自由叙述变为可追溯到具体方法，跨池交互从不可见变为 20 行显式边表，新增 KNOWN-GAP 5 条如实标注未覆盖项。该 cap 同时是内层 loop 救回样本：verify 首轮 66 分不达标 → 四轮收敛 86 分（见屏 17）。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 屏 9 · 接手基线（已填充） ======================= -->
+<section id="s5" class="screen alt">
+  <div style="max-width:1080px;margin:0 auto;width:100%">
+    <p class="kicker">Baseline · 接手基线</p>
+    <h2 class="headline disp"><span class="hnum">09.</span>v1 基线：链路可运行，产出不可用</h2>
+    <div style="margin:12px 0 18px">
+      <span class="scope-chip">2026-06 底接手</span>
+      <span class="scope-chip">上游已有端到端骨架</span>
+      <span class="scope-chip">实测对象 LAHomepage · 2123 函数</span>
+    </div>
+
+    <!-- 五项基线缺陷大数字（全部语义红） -->
+    <div class="grid-5" style="margin-bottom:18px">
+      <div class="card" style="padding:16px 15px">
+        <div class="num num-bad" style="font-size:clamp(30px,3.4vw,44px);line-height:1.1">52.55%</div>
+        <div class="stat-label">cap 函数覆盖率</div>
+        <div class="stat-note">近半函数未进入任何 cap</div>
+      </div>
+      <div class="card" style="padding:16px 15px">
+        <div class="num num-bad" style="font-size:clamp(30px,3.4vw,44px);line-height:1.1">215 个</div>
+        <div class="stat-label">碎片 cluster</div>
+        <div class="stat-note">均值仅 6.2 个函数</div>
+      </div>
+      <div class="card" style="padding:16px 15px">
+        <div class="num num-bad" style="font-size:clamp(30px,3.4vw,44px);line-height:1.1">309 个</div>
+        <div class="stat-label">最大单 cap（万能桶）</div>
+        <div class="stat-note">占全部函数 27.7%</div>
+      </div>
+      <div class="card" style="padding:16px 15px">
+        <div class="num num-bad" style="font-size:clamp(30px,3.4vw,44px);line-height:1.1">缺失</div>
+        <div class="stat-label">Delegate / Notification 隐形调用</div>
+        <div class="stat-note">运行时动态分发在静态图中不可见</div>
+      </div>
+      <div class="card" style="padding:16px 15px">
+        <div class="num num-bad" style="font-size:clamp(30px,3.4vw,44px);line-height:1.1">246 行</div>
+        <div class="stat-label">verify 语义检查规模</div>
+        <div class="stat-note">不足以约束生成质量</div>
+      </div>
+    </div>
+
+    <p class="mini-kicker">四条改进空间 = 四阶段改造主线（本人完成）</p>
+    <div class="grid-4" style="margin-bottom:16px">
+      <div class="card" style="padding:14px 16px">
+        <div style="display:flex;gap:8px;align-items:flex-start">
+          <span class="ord-bad">①</span>
+          <span style="font-size:16.5px;font-weight:700;color:var(--lz-navy);line-height:1.55">聚类碎片化与过度合并并存</span>
+        </div>
+        <span class="step-pill sm">阶段 1 · 基础能力建设</span>
+      </div>
+      <div class="card" style="padding:14px 16px">
+        <div style="display:flex;gap:8px;align-items:flex-start">
+          <span class="ord-bad">②</span>
+          <span style="font-size:16.5px;font-weight:700;color:var(--lz-navy);line-height:1.55">覆盖不全，业务池混入非业务</span>
+        </div>
+        <span class="step-pill sm">阶段 2 · 覆盖面提升与去杂质</span>
+      </div>
+      <div class="card" style="padding:14px 16px">
+        <div style="display:flex;gap:8px;align-items:flex-start">
+          <span class="ord-bad">③</span>
+          <span style="font-size:16.5px;font-weight:700;color:var(--lz-navy);line-height:1.55">生成质量无量化评判</span>
+        </div>
+        <span class="step-pill sm">阶段 3 · 产物质量检测体系</span>
+      </div>
+      <div class="card" style="padding:14px 16px">
+        <div style="display:flex;gap:8px;align-items:flex-start">
+          <span class="ord-bad">④</span>
+          <span style="font-size:16.5px;font-weight:700;color:var(--lz-navy);line-height:1.55">不达标只能整体重跑</span>
+        </div>
+        <span class="step-pill sm">阶段 4 · 迭代优化机制</span>
+      </div>
+    </div>
+
+    <div>
+      <span class="badge">LAHomepage 主验证场</span>
+      <span class="badge" style="margin-left:6px">LARecommend 泛化验证</span>
+    </div>
+
+    <p class="footlink" style="margin-top:16px;text-align:right">详见语雀 <a href="#">§1.2 接手基线</a> · <a href="#">§1.3 参与情况</a></p>
+  </div>
+</section>
+
+<!-- ================== 屏 10-19 · 实习成果四阶段 ================== -->
+<!-- 屏 10 · 阶段 1：基础能力建设——重建聚类流水线 -->
+<section id="s6" class="screen">
+  <div style="max-width:1120px;margin:0 auto;width:100%">
+    <p class="kicker">实习成果 · 阶段 1 / 4</p>
+    <div class="stepper">
+      <span class="step-pill on">阶段 1 · 基础能力建设</span>
+      <span class="step-pill">阶段 2 · 覆盖面提升与去杂质</span>
+      <span class="step-pill">阶段 3 · 产物质量检测</span>
+      <span class="step-pill">阶段 4 · 迭代优化机制</span>
+    </div>
+    <h2 class="headline disp" style="font-size:clamp(24px,3vw,37px);margin-bottom:6px"><span class="hnum">10.</span>基础能力建设：重建聚类流水线</h2>
+    <p class="sub" style="font-size:15.5px;line-height:1.5">接手时碎片簇与万能桶并存、近半函数不进任何 cap——流水线在信号、拆分、名额、接入四段同时失控，本阶段按「聚得拢 → 拆得稳 → 丢得少 → 把住两端」重建。</p>
+
+    <div class="stage-cols">
+      <div class="stage-col">
+        <span class="stage-tag prob">背景 · 暴露的问题</span>
+        <ul>
+          <li><b>信号段聚不拢</b>：LPA 裸节点传播，同类方法被工具类牵引散落</li>
+          <li><b>拆分段拆不稳</b>：LLM 自由裁量拆分，同输入两跑结果不同</li>
+          <li><b>名额段丢得多</b>：超额与碎片簇直接丢弃，覆盖率随之损失</li>
+          <li><b>两端无下限</b>：codegraph 静默降级；compose 文件级过滤混入噪声</li>
+        </ul>
+      </div>
+      <div class="stage-col">
+        <span class="stage-tag need">需求 · 设计取向</span>
+        <ul>
+          <li>粒度控制收回确定性代码，LLM 只在结构护栏内做语义裁量</li>
+          <li>边缘产物一律回收再判——丢弃是覆盖率损失的最大来源</li>
+        </ul>
+      </div>
+      <div class="stage-col">
+        <span class="stage-tag route">路线 · 四步重建</span>
+        <div class="rstep"><span class="rn">1</span><span class="rt"><b>聚得拢</b>：类内合并超节点 + 名称亲和力软边</span></div>
+        <div class="rstep"><span class="rn">2</span><span class="rt"><b>拆得稳</b>：确定性拆分 + 切割比 / 分歧度双重验收</span></div>
+        <div class="rstep"><span class="rn">3</span><span class="rt"><b>丢得少</b>：碎片与溢出簇进待定池，三轮判决回收</span></div>
+        <div class="rstep"><span class="rn">4</span><span class="rt"><b>把住两端</b>：降级门控 + 函数级精确过滤</span></div>
+      </div>
+    </div>
+
+    <div class="eff-head">
+      <p class="mini-kicker">效果 · 指标与产物对比</p>
+      <span class="eff-note">现状水位已由全流程实测确认（碎片 cap 0 · 最大 cap 167 ↔ 基线 211）· 对比基线为接手时代码复跑（同分母 1241）；v1 产物数据仅作历史参考</span>
+    </div>
+    <table class="mtable dense" style="margin-top:2px">
+      <tr><th style="width:22%">指标</th><th style="width:16%">状态</th><th>作用 · 口径</th></tr>
+      <tr><td>业务 cap 函数覆盖率</td><td><span class="badge badge-brand badge-metric" title="实测 95.89%（1190/1241，交叉验算 MATCH）；接手基线 58.34%（724/1241），增量 +37.55pp"><b>95.89%</b><br>基线 58.34% · +37.55pp</span></td><td><div class="mtd-what">业务代码有多少被组织进能力单元</div><div class="mtd-how">业务 cap 去重函数 / 业务池函数，基线同口径 · 未归纳 4.11%（51）↔ 基线 41.66%（517）</div></td></tr>
+          <tr><td>phase1 簇规模分布（min/mean/max）</td><td><span class="badge badge-brand badge-metric" title="phase1 函数层 27 簇：min 8 / mean 44.4 / max 178；接手基线 209 簇：min 3 / mean 6.6 / max 65"><b>8 / 44.4 / 178</b><br>基线 3 / 6.6 / 65</span></td><td><div class="mtd-what">聚簇是否收拢，碎片簇是否消除</div><div class="mtd-how">函数层 27 簇 ↔ 基线 209 簇 · 碎片簇（&lt;5）<b>0 ↔ 104</b></div></td></tr>
+                    <tr><td>cap 规模分布（min/mean/max）</td><td><span class="badge badge-brand badge-metric" title="validate 后 33 cap：min 9 / mean 36.1 / max 167（median 28）；接手基线 34 cap：min 5 / mean 40.4 / max 211（median 28.5）"><b>9 / 36.1 / 167</b><br>基线 5 / 40.4 / 211</span></td><td><div class="mtd-what">拆分粒度是否均衡，有无万能桶回潮</div><div class="mtd-how">validate 后 33 cap ↔ 接手基线 34 cap（接手时代码复跑、同分母 1241）· 碎片 cap（&lt;5）0 ↔ 0</div></td></tr>
+          <tr><td>聚类确定性</td><td><span class="badge badge-brand badge-metric" title="确定性验证通过：同参重跑 diff=0，三轮产物一致（27 簇 / 1241 / 611 亲和边）"><b>diff=0</b><br>（三跑一致）</span></td><td><div class="mtd-what">同输入必得同输出，结果可复现</div><div class="mtd-how">同输入连跑两次，产物 diff 为空</div></td></tr>
+        </table>
+    <p class="footlink" style="margin-top:12px;text-align:right">详见语雀 <a href="#">§2.1 阶段 1 基础能力建设</a></p>
+  </div>
+</section>
+
+<!-- 屏 11 · 阶段 1 补充：消融对照 + 万能桶拆解案例（从原阶段 1 主屏拆出，避免单屏内容超量） -->
+<section id="s6b" class="screen alt">
+  <div style="max-width:1180px;margin:0 auto;width:100%">
+    <p class="kicker">实习成果 · 阶段 1 / 4 · 消融与案例</p>
+    <div class="stepper">
+      <span class="step-pill on">阶段 1 · 基础能力建设</span>
+      <span class="step-pill">阶段 2 · 覆盖面提升与去杂质</span>
+      <span class="step-pill">阶段 3 · 产物质量检测</span>
+      <span class="step-pill">阶段 4 · 迭代优化机制</span>
+    </div>
+    <h2 class="headline disp" style="font-size:clamp(24px,3vw,37px);margin-bottom:6px"><span class="hnum">11.</span>消融对照 × 万能桶拆解：阶段 1 实证</h2>
+    <p class="sub" style="font-size:15.5px;line-height:1.7;margin-bottom:10px">左：四项机制逐一关断做对照实验，验证每一环都在正向起效；右：接手期万能桶 cap-0 的 211 个函数逐一对照当前 33 cap 的归属去向——<b style="color:var(--lz-navy)">0 丢失</b>。</p>
+    <div class="eff-grid" style="grid-template-columns:.9fr 1.1fr;gap:14px">
+      <div class="abl-wrap" style="margin-top:0">
+        <div class="abl-title">消融实验总览 · 全量基线 vs 各机制关断（开关已落地：--skip-dynamic / --skip-nonbiz）</div>
+          <div class="abl-row"><span class="abl-name">亲和边关闭（消融）</span><span class="abl-val">边 611→0 · utility 12→48 · 簇 27→33</span><span class="abl-badge">正向贡献</span></div>
+          <div class="abl-row"><span class="abl-name">确定性拆分开关（消融）</span><span class="abl-val">簇 31→27 · 4 个单域簇回并为 178 巨簇 · 108 个零散函数回流业务池 · 弱边系数按库校准 1.0 后测得</span><span class="abl-badge">正向贡献</span></div>
+          <div class="abl-row"><span class="abl-name">动态边关闭（消融）</span><span class="abl-val">10/27 簇结构变化 · biz↔biz 注入 8→0 · 出向边 206→192</span><span class="abl-badge">37% 簇受影响</span></div>
+          <div class="abl-row"><span class="abl-name">nonBiz 分池关闭（消融）</span><span class="abl-val">簇 27→129 · 分母 1241→2098 · 四字段消失（分母变化不可与全量基线直接对比）</span><span class="abl-badge">主导机制</span></div>
+          <div class="abl-row"><span class="abl-name">双机制同关（消融）</span><span class="abl-val">动态边影响面放大至 111/129 簇——分池兼约束动态边影响面</span><span class="abl-badge">影响面 86%</span></div>
+        </div>
+      <div class="cmp-card">
+        <div class="cmp-head">
+          <span class="cmp-tag before">改进前</span>
+          <span class="cmp-title">cap 划分对比案例 · 万能桶 → 单域归属（案例实测）</span>
+          <span class="cmp-tag after">改进后</span>
+        </div>
+        <div class="spec-cmp">
+          <div class="cmp-box">
+            <b>基线（接手期重跑）· 万能桶 cap-0「homepage-core」</b>
+            <p><b>211 函数 / 41 类 / 24 域</b>同属一个 cap：推荐、搜索、下拉刷新、登录条、游戏容器、缓存调试全在里面，读不出能力边界</p>
+            <div class="wg-grp">
+              <div class="wg-grp-name"><span class="wg-gtag biz">单域归属</span>65 函数 → 15 个业务 cap</div>
+              <pre class="cmp-pre">23 → cap-1 jfy-recommend-sdk（推荐域 20/20 整类归位）…
+推荐 / 搜索 / 下拉刷新等单域能力各自整类归位</pre>
+            </div>
+            <div class="wg-grp">
+              <div class="wg-grp-name"><span class="wg-gtag hub">枢纽承载</span>99 函数（VC 64 + VMV2 35）→ 4 份 hub spec</div>
+              <pre class="cmp-pre">LAHomePageViewController 64 + LAHomePageViewModelV2 35
+→ hub-arch / hub-biz 双视角 × 2 类 = 4 份枢纽 spec</pre>
+            </div>
+            <div class="wg-grp">
+              <div class="wg-grp-name"><span class="wg-gtag nonbiz">基础分流</span>47 函数（22 类）→ nonBiz 池</div>
+              <pre class="cmp-pre">Settings / BizUtils 等 22 类基础设施 → nonBiz 分池
+（不建业务 spec，按行为分流再判）</pre>
+            </div>
+          </div>
+          <div class="cmp-arrow">➜</div>
+          <div class="cmp-box">
+            <b>当前产物 · 逐函数归属清单（节选）</b>
+            <p>同批函数按行为证据各归其位，146 个未命中 biz cap 的函数 <b>0 丢失</b>——全部有明确归宿通道</p>
+            <pre class="cmp-pre"><span class="wg-line biz">LAHPRNewJfySdkManager::setupRecommendServiceSDK → cap-1 jfy-recommend-sdk</span>
+<span class="wg-line biz">LAHPRSearchBarWithBenifitView::setSearchBarAlpha: → cap-0 homepage-search-bar</span>
+<span class="wg-line biz">LAHPRPullToRefreshView::setScrollViewContentInset: → cap-5 homepage-pull-refresh</span>
+<span class="wg-line hub">LAHomePageViewController::setupViewsWithData:andIsRefresh:autoRefresh: → hub spec（枢纽编排）</span>
+<span class="wg-line nonbiz">HpTechJfyCardHelper（同类名前缀）→ nonBiz：曝光打点工具，按行为不按字面</span></pre>
+            <p style="margin-top:7px"><span class="wg-dot biz"></span>单域 65<span class="wg-dot hub"></span>枢纽 99<span class="wg-dot nonbiz"></span>基础 47（色点与左框三组对应）</p>
+          </div>
+        </div>
+        <p class="cmp-foot">211 函数逐个对照当前 33 cap（qualified_name 逐字精确匹配）：65 入单域 cap（推荐域 20/20 整类归位）+ 99 由 4 份 hub spec 双视角承载 + 47 分流 nonBiz 池。<b style="color:var(--lz-orange-deep)">口径注：211 为接手期重跑基线 cap 口径（v1 接手口径 309 见屏 9）</b></p>
+      </div>
+    </div>
+    <p class="footlink" style="margin-top:12px;text-align:right">详见语雀 <a href="#">§2.1 阶段 1 基础能力建设</a></p>
+  </div>
+</section>
+
+<!-- 屏 12 · 阶段 2：覆盖面治理——去杂质与补盲区双线推进 -->
+<section id="s7" class="screen alt">
+  <div style="max-width:1120px;margin:0 auto;width:100%">
+    <p class="kicker">实习成果 · 阶段 2 / 4</p>
+    <div class="stepper">
+      <span class="step-pill">阶段 1 · 基础能力建设</span>
+      <span class="step-pill on">阶段 2 · 覆盖面提升与去杂质</span>
+      <span class="step-pill">阶段 3 · 产物质量检测</span>
+      <span class="step-pill">阶段 4 · 迭代优化机制</span>
+    </div>
+    <h2 class="headline disp" style="font-size:clamp(24px,3vw,37px);margin-bottom:4px"><span class="hnum">12.</span>覆盖面治理：去杂质与补盲区双线推进</h2>
+    <p class="sub" style="font-size:15.5px;line-height:1.5">聚类重建后短板从数量转向质量：业务池混入基础设施代码、动态分发不构成静态边，去杂质与补盲区双线推进。</p>
+
+    <div class="stage-cols">
+      <div class="stage-col">
+        <span class="stage-tag prob">背景 · 暴露的问题</span>
+        <ul>
+          <li><b>杂质</b>：业务 cap 混入无关 Requirement（webgame-layout），纯聚类分不开</li>
+          <li><b>盲区</b>：订阅 / 代理 / 通知不构成静态边，行为链断裂</li>
+          <li><b>相互制约</b>：切分后业务与基础设施的真实交互不可见</li>
+        </ul>
+      </div>
+      <div class="stage-col">
+        <span class="stage-tag need">需求 · 设计取向</span>
+        <ul>
+          <li><b>去杂质</b>：识别可审计；纠错只准拉回业务池——宁漏勿错</li>
+          <li><b>补盲区</b>：隐形调用显式化为图边；回灌设闸防回流</li>
+        </ul>
+      </div>
+      <div class="stage-col">
+        <span class="stage-tag route">路线 · 双线四步</span>
+        <div class="rstep"><span class="rn">1</span><span class="rt"><b>去杂质 · 13 判据提名</b>：铁证直判、弱证据送二审</span></div>
+        <div class="rstep"><span class="rn">2</span><span class="rt"><b>去杂质 · 三步法成 infra / hub cap</b>：四型模板 + 17 条 guards</span></div>
+        <div class="rstep"><span class="rn">3</span><span class="rt"><b>补盲区 · 7 种动态机制成边</b>：方法级坐标、来源可分</span></div>
+        <div class="rstep"><span class="rn">4</span><span class="rt"><b>补盲区 · 三概念分立 + 双轨回灌</b>：outbound 三道闸 / inbound 记录式</span></div>
+      </div>
+    </div>
+
+    <div class="eff-head">
+      <p class="mini-kicker">效果 · 指标与产物对比</p>
+      <span class="eff-note">现状指标已随实测回填（全 cap 覆盖率 97.60% · 纯度 98.97% · 动态边 87 条）· 对比基线为阶段 1 产物（仅静态边、未分池）</span>
+    </div>
+    <table class="mtable dense" style="margin-top:2px">
+      <tr><th style="width:22%">指标</th><th style="width:16%">状态</th><th>作用 · 口径</th></tr>
+      <tr><td>全 cap 函数覆盖率</td><td><span class="badge badge-brand badge-metric" title="实测 97.60%（2072/2123）；对照仅业务 cap 56.05%，infra/hub cap 增量 +41.55pp"><b>97.60%</b></span></td><td><div class="mtd-what">整个代码库有多少被 spec 覆盖</div><div class="mtd-how">biz+infra+hub / 全库函数；对照仅业务 cap</div></td></tr>
+          <tr><td>判据命中/送审/改判率/纯度</td><td><span class="badge badge-brand badge-metric" title="命中 79 类 / 送审 41 / 改判率 12.20%（全流程实测）；纯度 98.97%（抽样检核 767/775 函数，LLM 代理判读、非人工）"><b>79/41 · 12.20%</b><br>纯度 98.97%</span></td><td><div class="mtd-what">判据引擎准不准、业务池干不干净</div><div class="mtd-how">负载分布统计 + 业务 cap 残留抽检</div></td></tr>
+          <tr><td>动态边检出分布（7 机制）</td><td><span class="badge badge-brand badge-metric" title="共 87 条：blockCallbacks 57 / mars 7 / notifications 6 / serviceHub 6 / delegates 5 / lifecycleHandlers 5 / dxEvents 1；抽样检核真阳性 11/11=100%；消融实证：动态边关闭 → 10/27 簇结构变化 · biz↔biz 注入 8→0"><b>87 条</b> · 真阳性 <b>11/11</b></span></td><td><div class="mtd-what">隐形调用找回多少、构成如何</div><div class="mtd-how">7 种机制各自检出边数统计；消融实证：动态边关闭 → 10/27 簇结构变化 · biz↔biz 注入 8→0</div></td></tr>
+          <tr><td>覆盖率与捕获率增量</td><td><span class="badge badge-brand badge-metric" title="案例实测（对象为行为链最多 cap homepage-search-bar，24 条）：捕获窄口径 8/24（场景级）、宽口径 20/24；回灌新增 2/19 场景（+10.5%，宽口径上限 36.8%）"><b>捕获 8/24 场景级</b><br>宽口径 <b>20/24</b></span></td><td><div class="mtd-what">动态边回灌对覆盖面的净贡献</div><div class="mtd-how">回灌后新增 2/19 场景（+10.5%，宽口径上限 36.8%）；对象为行为链最多 cap（24 条），窄口径=进入 compose 的 8 条落为场景表述、宽口径含跨池表格行；4 条未捕获属归属噪声正确排除；LLM 代理判读·剔除法假想对照</div></td></tr>
+          <tr><td>回灌注入规模与 on/off 分差</td><td><span class="badge badge-brand badge-metric" title="注入规模已实测：行为链 72 条（15 cap 注入）/ 交互边 308 条（36 份落盘 bundle）；on/off verify 分差待行为链开关落地">行为链 <b>72</b> · 交互边 <b>308</b><br>on/off 分差待行为链开关</span></td><td><div class="mtd-what">回灌对 spec 质量的净贡献</div><div class="mtd-how">注入统计 + 开关对照；消融实证：动态边关闭后 biz↔biz 注入 8→0、10/27 簇结构变化</div></td></tr>
+          <tr><td>compose-guards 通过率</td><td><span class="badge badge-brand badge-metric" title="实测 100%（118/118，含 retry 中间版与迭代重生成）"><b>100%</b>（118/118）</span></td><td><div class="mtd-what">产出结构的合规程度</div><div class="mtd-how">compose-log 通过比例</div></td></tr>
+          <tr><td>LARecommend 文件覆盖率</td><td><span class="badge badge-brand badge-metric" title="第二业务域文件覆盖率：配置定制前后对比实测，缺口收敛至 0.82%"><b>87.65% → 99.18%</b></span></td><td><div class="mtd-what">机制在第二业务域的泛化性</div><div class="mtd-how">配置定制前后对比，缺口收敛至 0.82%</div></td></tr>
+        </table>
+    <p class="footlink" style="margin-top:12px;text-align:right">详见语雀 <a href="#">§2.2 阶段 2 覆盖面治理</a></p>
+  </div>
+</section>
+
+<!-- 屏 13 · 阶段 2 补充：webgame 杂质沉降案例对照（从原阶段 2 主屏拆出，避免单屏内容超量） -->
+<section id="s7b" class="screen">
+  <div style="max-width:1120px;margin:0 auto;width:100%">
+    <p class="kicker">实习成果 · 阶段 2 / 4 · 案例对照</p>
+    <div class="stepper">
+      <span class="step-pill">阶段 1 · 基础能力建设</span>
+      <span class="step-pill on">阶段 2 · 覆盖面提升与去杂质</span>
+      <span class="step-pill">阶段 3 · 产物质量检测</span>
+      <span class="step-pill">阶段 4 · 迭代优化机制</span>
+    </div>
+    <h2 class="headline disp" style="font-size:clamp(24px,3vw,37px);margin-bottom:6px"><span class="hnum">13.</span>webgame 案例对照：杂质如何沉降</h2>
+    <p class="sub" style="font-size:15.5px;line-height:1.7;margin-bottom:10px">同一 cap（web-game-container）在阶段 1 与阶段 2 产物中的对照：左为 6 处代表性杂质（逐字摘自旧版 spec），右为沉降后产物——杂质叙述收敛，10 个源码验证新场景补足。</p>
+    <div class="cmp-card">
+        <div class="cmp-head">
+          <span class="cmp-tag before">改进前</span>
+          <span class="cmp-title">webgame 杂质沉降 · 阶段 1 产物 vs 阶段 2 产物（案例实测）</span>
+          <span class="cmp-tag after">改进后</span>
+        </div>
+        <div class="spec-cmp">
+          <div class="cmp-box">
+            <b>阶段 1 产物 · 仅静态改进（7 Req / 19 Scen，含 6 处杂质）</b>
+            <p>摘选 2 处代表性杂质（共 6 处），附旧版 spec 原文片段（逐字）</p>
+            <div class="wg-imp">
+              <p class="wg-imp-name">杂质① 楼层通用 Mars 曝光生命周期 · 最典型跨域混入</p>
+              <pre class="cmp-pre">#### Scenario: 模块进入可视区上报曝光
+- GIVEN 游戏模块进入 Mars 可视区域
+- WHEN `marsWillAppear` 与 `marsDidExposure` 触发
+- THEN 系统 reports 游戏模块曝光埋点
+⋯（中略 1 条非越界场景）
+#### Scenario: 模块离开可视区
+- GIVEN 游戏模块滚出可视区域
+- WHEN `marsWillDisappear` 触发</pre>
+            </div>
+            <div class="wg-imp">
+              <p class="wg-imp-name">杂质⑥ 「机型能力过滤」实为存储类型过滤 · 最典型语义失真</p>
+              <pre class="cmp-pre">The system SHALL 在首页数据到达时解析游戏 Web 频道数据，提取频道标识、跳转链接、加载图与 Lottie 资源地址，并按当前端支持的类型过滤频道；当无受支持频道时 MUST 不呈现游戏模块。</pre>
+            </div>
+            <p class="cmp-foot" style="margin-top:6px">另 4 处杂质：JFY 埋点透传 · 点击跳转执行链 · 列表布局重排 · 枢纽类锚点越界</p>
+          </div>
+          <div class="cmp-arrow">➜</div>
+          <div class="cmp-box">
+            <b>阶段 2 产物 · 引入动态边与行为链（5 Req / 19 Scen）</b>
+            <p class="wg-sec">杂质去除对照</p>
+            <div class="tri-sum">6 处杂质沉降：<span class="wg-tag a">A</span>叙述收敛 ×2 · <span class="wg-tag b">B</span>降级为跨池依赖边 ×2 · <span class="wg-tag c">C</span>语义纠错 / 锚点降级 ×2</div>
+            <p class="cmp-foot" style="margin-top:5px">grep 佐证：`marsWillAppear / getJFYTrackDataArr / handleTap / applyModuleBottomPadding / LAHomePageViewController::` 在新版出现 <b>0 次</b></p>
+            <p class="wg-sec">新场景补足（摘选 3 个代表）</p>
+            <pre class="cmp-pre">缓存超过 30 天过期时清理并返回空 —— 过期即清缓存，上层回退模型数据
+HTML 内容未变化时跳过重复加载 —— ssrHtml 比对去重，防多次渲染白屏
+插件成功但此前已失败时保持隐藏 —— 迟到成功通知到达，展示被抑制</pre>
+            <p class="cmp-foot" style="margin-top:5px">共 10 个源码验证新场景，此处摘选 3 个代表</p>
+          </div>
+        </div>
+        <p class="cmp-foot">沉降 = spec 叙述边界收敛而非函数挪移——6 处杂质的函数至今仍是本 cap 成员；三类机制：<b>A</b> 叙述收敛 / <b>B</b> 降级为跨池依赖边 / <b>C</b> 语义纠错（与右侧标签同色）</p>
+      </div>
+    </div>
+    <p class="footlink" style="margin-top:8px;text-align:right">详见语雀 <a href="#">§2.2 阶段 2 覆盖面治理</a></p>
+</section>
+
+<!-- 屏 14 · 阶段 2 补充：机制展开（依据 docs/llm generate/21 号备查文档提炼：13 判据 × 7 机制 × 四路分流） -->
+<section id="s7-mech" class="screen alt">
+  <div style="max-width:1180px;margin:0 auto;width:100%">
+    <p class="kicker">实习成果 · 阶段 2 / 4 · 机制展开</p>
+    <div class="stepper">
+      <span class="step-pill">阶段 1 · 基础能力建设</span>
+      <span class="step-pill on">阶段 2 · 覆盖面提升与去杂质</span>
+      <span class="step-pill">阶段 3 · 产物质量检测</span>
+      <span class="step-pill">阶段 4 · 迭代优化机制</span>
+    </div>
+    <h2 class="headline disp" style="font-size:clamp(24px,3vw,37px);margin-bottom:6px"><span class="hnum">14.</span>机制展开：nonBiz 13 判据 × 动态边 7 机制 × 四路分流</h2>
+    <p class="sub" style="font-size:15px;line-height:1.7;margin-bottom:10px">去杂质按<b style="color:var(--lz-navy)">证据性质分流</b>：结构铁证（继承 / 子类数 / 分位数 / 编译宏）CLI 直判，命名弱证据一律送 LLM 二审，且只能把误判类拉回业务池、不能反向新增；补盲区把 delegate / 通知 / 订阅等运行时分发显式化为<b style="color:var(--lz-navy)">方法级动态边</b>，按端点池四路分流。快照口径：LAHomepage 2026-08-17 复跑。</p>
+
+    <div class="skf-2col" style="display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:14px;align-items:start">
+      <!-- 左：13 判据总览 -->
+      <div>
+        <p class="mini-kicker">去杂质 · 13 条判据（first-match-wins 短路 + 二审单向纠错）</p>
+        <table class="crit">
+          <tr><th style="width:20px">#</th><th style="width:118px">判据</th><th>识别对象</th><th style="width:40px;text-align:center">命中</th><th style="width:74px">分流</th></tr>
+          <tr><td class="hit">1</td><td class="cn">category-infra</td><td>系统类 Category / Swift extension</td><td class="hit">2</td><td><span class="exec-tag both">混合</span></td></tr>
+          <tr><td class="hit">2</td><td class="cn">lifecycle</td><td>生命周期 Handler 分发架构</td><td class="hit">8</td><td><span class="exec-tag llm">送二审</span></td></tr>
+          <tr><td class="hit">3</td><td class="cn">monitor</td><td>监控 / 埋点 / 日志类</td><td class="hit">7</td><td><span class="exec-tag llm">送二审</span></td></tr>
+          <tr><td class="hit">4</td><td class="cn">singleton</td><td>单例（出边 bizRatio，Pass 2 补跑）</td><td class="hit">3</td><td><span class="exec-tag cli">CLI 直判</span></td></tr>
+          <tr><td class="hit">5</td><td class="cn">config</td><td>开关 / 参数 / 环境配置承载</td><td class="hit">6</td><td><span class="exec-tag both">混合</span></td></tr>
+          <tr><td class="hit">6</td><td class="cn">framework-base</td><td>框架基类（≥3 个子类继承）</td><td class="hit">6</td><td><span class="exec-tag cli">CLI 直判</span></td></tr>
+          <tr><td class="hit">7</td><td class="cn">utils</td><td>Utils / Helper / Parser 等工具类</td><td class="hit">8</td><td><span class="exec-tag llm">送二审</span></td></tr>
+          <tr><td class="hit">8</td><td class="cn">hub-vc / hub</td><td>业务枢纽（P95/P90 分位 · VC+≥3 Category）</td><td class="hit">2</td><td><span class="exec-tag cli">CLI 直判</span></td></tr>
+          <tr><td class="hit">9</td><td class="cn">register</td><td>注册 / 路由胶水类</td><td class="hit">1</td><td><span class="exec-tag llm">送二审</span></td></tr>
+          <tr><td class="hit">10</td><td class="cn">json-model</td><td>纯数据模型（继承 + getter-only）</td><td class="hit">29</td><td><span class="exec-tag cli">CLI 直判</span></td></tr>
+          <tr><td class="hit">11</td><td class="cn">layout</td><td>布局引擎与 UI 排列计算</td><td class="hit">6</td><td><span class="exec-tag both">混合</span></td></tr>
+          <tr><td class="hit">12</td><td class="cn">debug</td><td>Debug 构建专用（宏守卫 / 命名 / 路径）</td><td class="hit">1</td><td><span class="exec-tag both">混合</span></td></tr>
+          <tr><td class="hit">13</td><td class="cn">external-sdk</td><td>三方 SDK / 系统框架（^ 锚定前缀）</td><td class="hit">0*</td><td><span class="exec-tag cli">CLI 直判</span></td></tr>
+        </table>
+        <p class="stat-note" style="font-size:12.5px;margin-top:5px">判据提名 <b style="color:var(--lz-navy)">84</b> 类 → 二审 REJECT 拉回 <b style="color:var(--lz-navy)">5</b> 类 → 最终 nonBiz 池 <b style="color:var(--lz-orange-deep)">79</b> 类；*13 号目标类多在工作区源码外，零命中为设计预期。</p>
+      </div>
+      <!-- 右：7 机制 + 四路分流 -->
+      <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
+        <div class="card" style="padding:10px 13px">
+          <div class="mc-title" style="margin-bottom:5px">补盲区 · 动态调用显式化为边（7 机制）</div>
+          <div class="mech"><span class="mno">dx-event</span><p><b>DX 注册表绑定</b>：事件 Key → Widget/Handler 类，找回零静态边类</p></div>
+          <div class="mech"><span class="mno">delegate</span><p><b>.delegate=self 赋值</b> → 反向回调边（三重类型推断）</p></div>
+          <div class="mech"><span class="mno">notification</span><p><b>通知收发同名配对</b>（字面量 + 常量符号）· 豁免模块内过滤</p></div>
+          <div class="mech"><span class="mno">service-hub</span><p><b>Protocol → 实现类</b>注册/消费配对（含 conformance 兜底）</p></div>
+          <div class="mech"><span class="mno">mars</span><p><b>Mars 订阅双轨</b>：ObjC 事件名 / Swift 反射注册二阶追踪 · 豁免</p></div>
+          <div class="mech"><span class="mno">lifecycle</span><p><b>Handler 注册</b>语句 + 数组字面量批量初始化 · 豁免</p></div>
+          <div class="mech"><span class="mno">block-cb</span><p><b>GCD / completion block</b> 内跨类调用（三层花括号平衡提取）</p></div>
+          <p class="stat-note" style="font-size:12px;margin-top:5px">统一产物契约：方法级坐标 · edgeSource=dynamic 可分（即消融开关）· 歧义打标不静默 · 权重 w3/w2 分档。检出量分布见屏 12 指标表</p>
+        </div>
+        <div class="card" style="padding:10px 13px">
+          <div class="mc-title" style="margin-bottom:5px">动态边产出后的四路分流（CLI 全链路）</div>
+          <table class="crit">
+            <tr><th style="width:92px">端点组合</th><th>去向与用途</th></tr>
+            <tr><td class="cn">biz ↔ biz</td><td>注入 LPA 聚类图（函数级对 + 权重累加，直接影响聚类）</td></tr>
+            <tr><td class="cn">biz ↔ nonBiz</td><td>crossPoolEdges → 跨池引用 / outbound 行为链消费</td></tr>
+            <tr><td class="cn">biz ↔ 池外</td><td>externalSignalEdges 方向推导：inbound 全收 · outbound 白名单放行</td></tr>
+            <tr><td class="cn">nonBiz ↔ nonBiz</td><td>丢弃（nonBiz 侧由 cap 组织环节自行处理）</td></tr>
+          </table>
+          <p class="stat-note" style="font-size:12px;margin-top:5px">时序约束：动态边检测与分流在判据<b>之后</b>执行——先定池、再分流，判据不受动态边影响</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="pos-line" style="margin-top:10px">两条主线同一取向：<span class="pl-strong">宁漏勿错</span>——误判业务类的代价高于漏判，纠错只准单向；解析不出宁可留空不猜</div>
+    <p class="footlink" style="margin-top:8px;text-align:right">详见备查文档 <a href="#">21 · nonBiz 判据与动态调用显式化</a></p>
+  </div>
+</section>
+
+<!-- 屏 15 · 阶段 3：产物质量检测体系——独立基准与可复算评分 -->
+<section id="s8" class="screen">
+  <div style="max-width:1180px;margin:0 auto;width:100%">
+    <p class="kicker">实习成果 · 阶段 3 / 4</p>
+    <div class="stepper">
+      <span class="step-pill">阶段 1 · 基础能力建设</span>
+      <span class="step-pill">阶段 2 · 覆盖面提升与去杂质</span>
+      <span class="step-pill on">阶段 3 · 产物质量检测</span>
+      <span class="step-pill">阶段 4 · 迭代优化机制</span>
+    </div>
+    <h2 class="headline disp" style="font-size:clamp(24px,3vw,37px);margin-bottom:6px"><span class="hnum">15.</span>产物质量检测体系：独立基准与可复算评分</h2>
+    <p class="sub" style="font-size:15.5px;line-height:1.5">产物规模化后质量判定没跟上，检测体系立两条原则——基准独立、判定与计分分离，落地为双 skill 数据链。</p>
+
+    <div class="stage-cols">
+      <div class="stage-col">
+        <span class="stage-tag prob">背景 · 暴露的问题</span>
+        <ul>
+          <li><b>人工评估不可复算</b>：结论多推测，产物一迭代即过期</li>
+          <li><b>同源自证</b>：校验与生成输入同源，不能充当独立评审</li>
+          <li><b>基准不可用</b>：需求散落语雀，格式不一不可机器解析</li>
+        </ul>
+      </div>
+      <div class="stage-col">
+        <span class="stage-tag need">需求 · 设计取向</span>
+        <ul>
+          <li><b>基准独立</b>：断言逐条锚定源码，找不到实现如实标注</li>
+          <li><b>判定与计分分离</b>：LLM 只出档位，脚本按固化权重合成分数</li>
+          <li><b>结论机器可读</b>：结构化输出供生成侧消费（阶段 4 兑现）</li>
+        </ul>
+      </div>
+      <div class="stage-col">
+        <span class="stage-tag route">路线 · 双 skill 数据链</span>
+        <div class="rstep"><span class="rn">1</span><span class="rt"><b>基准生产 fact-doc-generator</b>：四步产事实文档，五节模板即评分契约</span></div>
+        <div class="rstep"><span class="rn">2</span><span class="rt"><b>锚点锁定</b>：evidence 逐字复制 + grep 复验，禁止编造</span></div>
+        <div class="rstep"><span class="rn">3</span><span class="rt"><b>独立评分 spec-quality-eval</b>：六关归属 → 两轮盲判 → 九维计分</span></div>
+      </div>
+    </div>
+
+    <div class="eff-head">
+      <p class="mini-kicker">效果 · 指标与产物对比</p>
+      <span class="eff-note">评分水位已随全流程实测回填（verify 首轮 81.61 / 最终 88.95 · spec-eval 首轮 D 级、三轮迭代后 B 级）· 对照对象为此前人工评估方式</span>
+    </div>
+    <div class="eff-grid">
+      <div>
+        <table class="mtable dense">
+          <tr><th style="width:28%">指标</th><th style="width:14%">状态</th><th>作用 · 口径</th></tr>
+          <tr><td>fact-doc 锚点命中率</td><td><span class="badge badge-brand badge-metric" title="实测 92.3%（8 域 / 658 锚点，evidence grep 命中口径；selector / 行号偏差两级未随本轮复测）"><b>92.3%</b></span></td><td><div class="mtd-what">评估基准自身的可信度，一切结论的根基</div><div class="mtd-how">grep 复验、selector 定位、行号偏差三级</div></td></tr>
+          <tr><td>spec-eval 产出 A 评分</td><td><span class="badge badge-brand badge-metric" title="首轮 overall_grade=D（baseline 46.0 / depth 49.95）；外层三轮迭代后 B · 良好（82.25 / 85.8），逐轮演化见屏 17"><b>D → B</b>（首轮 → 三轮）</span></td><td><div class="mtd-what">独立评审对 spec 质量的整体定级</div><div class="mtd-how">B 族基础 + D 族深度九维加权 46.0 分；硬错误 0、覆盖缺口 coverage_gap 32 条</div></td></tr>
+        </table>
+        <div class="hist-ref">与人工评估对照：同批判定重跑计分一致、权重阈值固定、硬错误可回溯到条目与源码证据——人工评估不可复算</div>
+      </div>
+      <div class="cmp-card">
+        <div class="cmp-head">
+          <span class="cmp-tag before">检测前</span>
+          <span class="cmp-title">三方对照分开定责 · D 需求 ↔ S spec ↔ C 代码（案例实测）</span>
+          <span class="cmp-tag after">检测后</span>
+        </div>
+        <p class="tri-sum">检测前「spec 写错与需求史过时无从区分」；首轮运行 tripartite <b>276 条判定</b> = 相符 <b>129</b> · 退回 <b>54</b> · 文档过时 <b>49</b> · 记录类其余 <b>44</b>——逐条分开定责，「spec 写错」级硬错误 <b>0 条</b></p>
+        <p class="tri-kick">代表判定 02-§4-003 ·「氛围图片预下载」机制张冠李戴</p>
+        <div class="tri-role d">
+          <span class="tri-tag">D 需求文档</span>
+          <p>「Vertical Banner 图片预下载：willDisplay 预下载 (N+1)%count、SDWebImageLowPriority、Orange 开关控制」（2025 年需求记录）</p>
+        </div>
+        <div class="tri-role s">
+          <span class="tri-tag">S 规格</span>
+          <p>Requirement「氛围图片预下载与磁盘管理」：按服务端下发列表执行<b>差量预下载</b>——跳过已缓存、并发下载缺失、清理旧图片</p>
+        </div>
+        <div class="tri-role c">
+          <span class="tri-tag">C 代码</span>
+          <p>锚点 preDownloadImage:timeStamp: 实测：<b>无 willDisplay 判定、无 (N+1)%count</b>，下载选项为 OnlyDownloadToDisk 而非 LowPriority，<b>无 Orange 开关判断</b></p>
+        </div>
+        <div class="tri-verdict">
+          <span class="tri-tag">判定</span>
+          <p><b>文档过时</b>——需求把轮播帧预取行为记到了数据管道头上：S↔C 一致而 D↔C 不一致，责在 D，spec 不修</p>
+        </div>
+        <p class="cmp-foot">硬错误 0 条，故无「修复前后」对照可采（覆盖缺口归入 coverage_gap 32 条，非 spec 写错）</p>
+      </div>
+    </div>
+    <p class="footlink" style="margin-top:12px;text-align:right">详见语雀 <a href="#">§2.3 阶段 3 产物质量检测体系</a></p>
+  </div>
+</section>
+
+<!-- 屏 16 · 阶段 3 补充：双 skill 流程展开（fact-doc-generator × spec-quality-eval，依据 .qoder/skills 下两份 SKILL.md 整理） -->
+<section id="s8-flow" class="screen alt">
+  <div style="max-width:1180px;margin:0 auto;width:100%">
+    <p class="kicker">实习成果 · 阶段 3 / 4 · 流程展开</p>
+    <div class="stepper">
+      <span class="step-pill">阶段 1 · 基础能力建设</span>
+      <span class="step-pill">阶段 2 · 覆盖面提升与去杂质</span>
+      <span class="step-pill on">阶段 3 · 产物质量检测</span>
+      <span class="step-pill">阶段 4 · 迭代优化机制</span>
+    </div>
+    <h2 class="headline disp" style="font-size:clamp(24px,3vw,37px);margin-bottom:6px"><span class="hnum">16.</span>双 skill 流程：基准生产 → 独立评分</h2>
+    <p class="sub" style="font-size:15.5px;line-height:1.7;margin-bottom:10px">fact-doc-generator 把散落语雀的需求记录变为机器可评审的独立基准，spec-quality-eval 以基准对照 spec 与代码出可复算评分。执行主体标识同屏 7：<span class="exec-tag cli">CLI</span> 确定性 · <span class="exec-tag llm">LLM</span> 语义判定 · <span class="exec-tag both">CLI+LLM</span> 协同。</p>
+
+    <div class="skf-2col" style="display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);gap:8px;align-items:stretch">
+      <!-- fact-doc-generator -->
+      <div class="skf-card">
+        <div class="mc-title" style="margin-bottom:2px">fact-doc-generator · 基准生产</div>
+        <p class="stat-note" style="font-size:12.5px;margin-top:0;margin-bottom:6px">语雀需求记录 → 标准化事实文档 + 锚点（五节模板即评分契约）</p>
+        <div class="skf-io">输入：语雀需求 URL · lib · platform · 预期文档规模</div>
+        <div class="skf-arr">↓</div>
+        <div class="skf-step">
+          <div class="skf-head"><span class="skf-no">S0</span><span class="skf-name">Fetch 抓取</span><span class="exec-tag llm">LLM</span></div>
+          <p>规模预估选抓取策略 → 导航子目录逐篇抓取落盘 <b>_raw/</b> → <b>完整性校验</b>（强制，篇数对账，缺失补抓）</p>
+        </div>
+        <div class="skf-arr">↓</div>
+        <div class="skf-step">
+          <div class="skf-head"><span class="skf-no">S1</span><span class="skf-name">Compose 撰写</span><span class="exec-tag llm">LLM</span></div>
+          <p>素材盘点与<b>域分配</b>（单 agent 收敛）→ 按域<b>并行提取</b>结构化表 → 按域<b>并行合成</b>标准文档 → <b>覆盖度与质量闸门</b>（断言数 / 保留率下限）</p>
+        </div>
+        <div class="skf-arr">↓</div>
+        <div class="skf-step mix">
+          <div class="skf-head"><span class="skf-no">S2</span><span class="skf-name">Anchor 锚定</span><span class="exec-tag both">CLI+LLM</span></div>
+          <p>L1 格式预检门 → 锚点契约落盘 → 按文档<b>并行锚定</b>（条目 → 文件/方法/行号/逐字 evidence）→ grep <b>复验</b>与缺陷返工 → 完成度门禁</p>
+        </div>
+        <div class="skf-arr">↓</div>
+        <div class="skf-step cli">
+          <div class="skf-head"><span class="skf-no">S3</span><span class="skf-name">Validate 校验</span><span class="exec-tag cli">CLI</span></div>
+          <p><b>三级验证</b>：L1 格式可解析 / L2 存在性（file + evidence grep 命中）/ L3 精确性（selector 定位 + 行差 ≤3）</p>
+        </div>
+        <div class="skf-arr">↓</div>
+        <div class="skf-io">产出：{NN}-域.md 事实文档 + .anchors.json——每条需求锚定源码</div>
+      </div>
+      <!-- 中间衔接 -->
+      <div style="display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px">
+        <span style="font-size:22px;color:var(--lz-orange-deep)">➜</span>
+        <p style="font-size:12.5px;color:var(--ink-dim);text-align:center;line-height:1.5;margin:0">fact-doc 是 spec-eval 的<b style="color:var(--lz-navy)">独立基准</b><br>与生成不同源</p>
+      </div>
+      <!-- spec-quality-eval -->
+      <div class="skf-card">
+        <div class="mc-title" style="margin-bottom:2px">spec-quality-eval · 独立评分</div>
+        <p class="stat-note" style="font-size:12.5px;margin-top:0;margin-bottom:6px">事实基准 × spec 产物 × 代码证据 三方对照，判定与计分分离</p>
+        <div class="skf-io">输入：fact-doc + anchors · draft-spec 产物</div>
+        <div class="skf-arr">↓</div>
+        <div class="skf-step cli">
+          <div class="skf-head"><span class="skf-no">S0</span><span class="skf-name">Pre-check 预检</span><span class="exec-tag cli">CLI</span></div>
+          <p>fact-doc 完整性校验 + 锚点健康度四态报告（ok / signature-drift / missing / file-missing）</p>
+        </div>
+        <div class="skf-arr">↓</div>
+        <div class="skf-step cli">
+          <div class="skf-head"><span class="skf-no">S1</span><span class="skf-name">Prepare 判定包</span><span class="exec-tag cli">CLI</span></div>
+          <p>解析 fact-doc 条目 → 平台过滤 → <b>六关归属</b>（关 1–5 确定性）→ 生成各维度判定 prompt + <b>确定性分批</b> batch_plan</p>
+        </div>
+        <div class="skf-arr">↓</div>
+        <div class="skf-step">
+          <div class="skf-head"><span class="skf-no">S2</span><span class="skf-name">Judge 判定</span><span class="exec-tag llm">LLM</span></div>
+          <p>主编排按批 fork <b>并行盲判</b>（fork 数 = 批数）· partN 写隔离 → 合并校验成 judgments_completed</p>
+        </div>
+        <div class="skf-arr">↓</div>
+        <div class="skf-step cli">
+          <div class="skf-head"><span class="skf-no">S3</span><span class="skf-name">Score 计分</span><span class="exec-tag cli">CLI</span></div>
+          <p>九维聚合 → 归一化（N/A 维度权重重分配）→ <b>report_a 评分 / report_b 流程诊断</b>双报告</p>
+        </div>
+        <div class="skf-arr">↓</div>
+        <div class="skf-step cli">
+          <div class="skf-head"><span class="skf-no">S4</span><span class="skf-name">Export-feedback 反馈导出</span><span class="exec-tag cli">CLI</span></div>
+          <p>产出 <b>loop_feedback.json</b>（per-cap 基线分 / 硬错误 / 维度弱点 / 建议动作）→ 回注外层循环（屏 16）</p>
+        </div>
+        <div class="skf-arr">↓</div>
+        <div class="skf-io">产出：overall grade + 双报告 + loop_feedback.json（机器可读契约）</div>
+      </div>
+    </div>
+
+    <div class="pos-line" style="margin-top:10px">判定与计分分离——LLM 只出档位，CLI 按固化权重合成分数；基准独立——断言逐条锚定源码，找不到实现如实标注 not-found</div>
+  </div>
+</section>
+
+<!-- 屏 17 · 阶段 4：迭代优化机制——信号驱动的双层 loop 收敛 -->
+<section id="s9" class="screen alt">
+  <div style="max-width:1180px;margin:0 auto;width:100%">
+    <p class="kicker">实习成果 · 阶段 4 / 4</p>
+    <div class="stepper">
+      <span class="step-pill">阶段 1 · 基础能力建设</span>
+      <span class="step-pill">阶段 2 · 覆盖面提升与去杂质</span>
+      <span class="step-pill">阶段 3 · 产物质量检测</span>
+      <span class="step-pill on">阶段 4 · 迭代优化机制</span>
+    </div>
+    <h2 class="headline disp" style="font-size:clamp(24px,3vw,37px);margin-bottom:6px"><span class="hnum">17.</span>迭代优化机制：信号驱动的双层 loop 收敛</h2>
+    <p class="sub" style="font-size:15.5px;line-height:1.5;margin-bottom:6px">不达标只能整篇重跑、重跑无终止判据——本阶段把「评什么」接到「改什么」，按信号强度路由修复。</p>
+
+    <div class="stage-strip">
+      <div class="ss-col"><span class="stage-tag prob">背景 · 暴露的问题</span><p>verify 只出分数不定位，一处失实整篇重写；重跑无记账无回退，越改越差无从发现；评估报告只有人能读，缺机器可读契约</p></div>
+      <div class="ss-col"><span class="stage-tag need">需求 · 设计取向</span><p>修复动作与缺陷粒度对齐：局部瑕疵定点修、系统性塌方才重写；CLI 管确定性、Agent 管生成，记账 / 护栏 / 路由可复现可审计</p></div>
+      <div class="ss-col"><span class="stage-tag route">路线 · 信号 → 路由 → 修复 → 精修 → 收敛</span><p><b>信号结构化</b>（hint + loop_feedback 契约）→ <b>P0–P6 路由</b> → <b>修复两档</b>（targeted-fix / re-compose）→ <b>refine 精修</b> → <b>三层收敛 + 三护栏</b></p></div>
+    </div>
+
+    <div class="eff-head">
+      <p class="mini-kicker">效果 · 外层三轮逐轮数据（M1–M10）</p>
+      <span class="eff-note">信源 metrics.json / loop-state 逐 cap 记账 / outer-{K} 归档对账</span>
+    </div>
+    <div class="s9-concl">外层三轮实测收敛：<b>评级 D → D → B</b>（需修正档 → 良好档）· baseline <b>46.0 → 82.25（+36.25）</b> · depth <b>49.95 → 85.8（+35.85）</b> · 各轮 38/38 收敛、轮 3 达标判停</div>
+    <div>
+      <table class="mtable dense ort" style="width:100%">
+        <tr><th style="width:7%">#</th><th style="width:15%">指标</th><th>轮 1 · 实测</th><th style="width:25%">轮 2 · 实测</th><th style="width:25%" class="r3">轮 3 · 实测（终态）</th></tr>
+        <tr><td class="mno">M1</td><td>spec-eval</td><td class="v"><b>D · 需修正</b> · baseline <b>46.0</b>（depth 49.95）· 硬错误 <b>0</b></td><td class="v"><b>D · 需修正</b> · <b>56.35</b>（42.4）· 硬错误 0</td><td class="v r3"><b>B · 良好 · 82.25</b>（85.8）· 硬错误 2</td></tr>
+        <tr><td class="mno">M2</td><td>verify 均分（首→末）</td><td class="v"><b>81.61 → 88.95</b>（33 现行 81.42→89.30）</td><td class="v"><b>87.17 → 89.75</b>（重入 30 cap）</td><td class="v r3"><b>91.48 → 92.00</b>（重入 27 cap）</td></tr>
+        <tr><td class="mno">M3</td><td>通过率 ≥70</td><td class="v"><b>97.37%（37/38）→ 100%</b></td><td class="v"><b>90.00%（27/30）→ 100%</b></td><td class="v r3"><b>96.30%（26/27）→ 100%</b></td></tr>
+        <tr><td class="mno">M4</td><td>一次通过 / 达标轮次</td><td class="v">首轮 <b>96.97%</b> · 达标轮次 median 2</td><td class="v">首轮 <b>90.00%</b> · 含安全网轮</td><td class="v r3">首轮 <b>96.30%</b> · 上限收紧至 3</td></tr>
+        <tr><td class="mno">M5</td><td>收敛曲线</td><td class="v">唯一首轮不达标 jfy-recommend-sdk <b>66→83→88→86</b></td><td class="v">均值 <b>87.17 → 89.75</b>（活跃 30→4）</td><td class="v r3">均值 <b>91.48 → 92.00</b>（3 轮收束）</td></tr>
+        <tr><td class="mno">M6</td><td>convergenceReason</td><td class="v">passed <b>28</b> / rollback <b>9</b> / plateau <b>1</b></td><td class="v">rollback 20 / passed 10 / plateau 4 / mr 4</td><td class="v r3">rollback 20 / mr 9 / plateau 1 / passed 8</td></tr>
+        <tr><td class="mno">M7</td><td>路由 · 内层</td><td class="v">compose <b>38</b> · targeted-fix <b>61</b> · re-compose <b>0</b> · 护栏 <b>9</b></td><td class="v">compose 58 · TF 60 · re-compose 28 · 护栏 21</td><td class="v r3">compose 44 · TF 42 · re-compose 23 · 护栏 17</td></tr>
+        <tr><td class="mno">M8</td><td>路由 · 外层</td><td class="v">refine <b>P1×1</b> · spec-eval ×1（grade D）· 重入 <b>0</b></td><td class="v">重入 1（30/8）· refine P1×1 · spec-eval ×1</td><td class="v r3">重入 1（27/11）· refine P1+P2 · spec-eval ×1（--full）</td></tr>
+        <tr><td class="mno">M9</td><td>需求信息引入</td><td class="v">建议 36 cap · 消费 <b>0/36</b></td><td class="v">消费 <b>28/36</b>（重入 30 cap）</td><td class="v r3">消费 <b>25/36</b>（重入 27 cap）</td></tr>
+        <tr><td class="mno">M10</td><td>产物指针</td><td class="v">outer-1/（轮 2 重入前按约归档）</td><td class="v">outer-2/（78 条目）</td><td class="v r3">outer-3/（78 条目 + MANIFEST）</td></tr>
+      </table>
+    </div>
+    <p class="hist-ref" style="margin-top:5px"><b>产物评分演化线</b>（spec-eval 独立评审）：baseline 46.0 → 56.35 → 82.25 · depth 49.95 → 42.4 → 85.8 · 评级 D → D → B（需修正 → 需修正 → 良好）——轮 3 达判停线（baseline≥60 且 depth≥50），迭代收敛</p>
+    <p class="footlink" style="margin-top:4px;text-align:right">详见语雀 <a href="#">§2.4 阶段 4 迭代优化机制</a></p>
+  </div>
+</section>
+
+<!-- 屏 18 · 阶段 4 补充：loop 修复案例（从原阶段 4 主屏拆出，避免单屏内容超量） -->
+<section id="s9b" class="screen alt">
+  <div style="max-width:1120px;margin:0 auto;width:100%">
+    <p class="kicker">实习成果 · 阶段 4 / 4 · 案例与注记</p>
+    <div class="stepper">
+      <span class="step-pill">阶段 1 · 基础能力建设</span>
+      <span class="step-pill">阶段 2 · 覆盖面提升与去杂质</span>
+      <span class="step-pill">阶段 3 · 产物质量检测</span>
+      <span class="step-pill on">阶段 4 · 迭代优化机制</span>
+    </div>
+    <h2 class="headline disp" style="font-size:clamp(24px,3vw,37px);margin-bottom:6px"><span class="hnum">18.</span>外层三轮实证：同一 cap 的轮 1 → 轮 3</h2>
+    <p class="sub" style="font-size:15.5px;line-height:1.7;margin-bottom:10px">carousel-animation（轮播动画）在外层轮 1 独立评审中 baseline <b style="color:var(--lz-navy)">67</b>、行为链覆盖维度仅 50 分；评审反馈注入后续轮次的生成输入，轮 3 复评 baseline <b style="color:var(--lz-orange-deep)">85</b>、弱点维度消除。以下为同一 Scenario 的两轮文本对照。</p>
+    <div class="cmp-card s9b-case">
+      <div class="cmp-head">
+        <span class="cmp-tag before">轮 1 · baseline 67</span>
+        <span class="cmp-title">carousel-animation · Scenario「首帧展示与起始态设置」两轮对照</span>
+        <span class="cmp-tag after">轮 3 · baseline 85</span>
+      </div>
+      <div class="spec-cmp">
+        <div class="cmp-box">
+          <b>轮 1 版 · 评审判定 02-§2.3-002：partial（0.5 分）</b>
+          <p>spec 只写到 invokes 展示回调；需求断言的「卡片首次可见触发页面曝光事件」链路<b>无对应表述</b>——展示回调 → 曝光的消费侧转换链缺失</p>
+          <pre class="cmp-pre">#### Scenario: 首帧展示与起始态设置（轮 1 版，引自轮 1 评审报告）
+- THEN 系统 renders 目标子视图、invokes 展示回调
+  （携带索引 0、子节点与根视图）
+  —— 回调如何转为页面曝光事件：未写</pre>
+        </div>
+        <div class="cmp-arrow">➜</div>
+        <div class="cmp-box">
+          <b>轮 3 版 · 同 Scenario 新增 AND 子句，复评转相符</b>
+          <p>消费侧转换链补全并挂 fact-doc 锚点证据：<b>回调 → 页面曝光事件的广播链路写入 spec</b>，可追溯源码实现</p>
+          <pre class="cmp-pre">- AND 首帧展示回调即卡片首次可见时机：消费侧　← 轮 3 新增
+  （轮播布局节点）将展示回调转换为页面曝光事件并广播，
+  事件 ID 复用 DX ScrollerLayout 体系的 onPageAppear 约定
++ 证据行挂 fact-doc 锚点 02-§2.3-002：
+  DXLazCarouselLayoutWidgetNode.m 的 onAppear 实现</pre>
+        </div>
+      </div>
+      <p class="cmp-foot">变化点：展示回调 → 页面曝光的转换链补全为 AND 子句并挂锚点——该条目从轮 1 partial（0.5 分）转为轮 3 相符；cap 整体 baseline 67 → 85（+18），行为链覆盖维度的 50 分弱点消除。轮 2/3 重入的 30 / 27 个 cap 走同一「反馈注入 → 定向重写 → 复评」链路</p>
+    </div>
+    <p class="footlink" style="margin-top:12px;text-align:right">详见语雀 <a href="#">§2.4 阶段 4 迭代优化机制</a></p>
+  </div>
+</section>
+
+<!-- 屏 19 · 阶段 4 补充：内外双环结构（完整呈现 §2.4 迭代全流程与收敛条件） -->
+<!-- 原编号注释：屏 16 → 屏 19（完整呈现 §2.4 迭代全流程与收敛条件） -->
+<section id="s9-loop" class="screen alt">
+  <div style="max-width:1180px;margin:0 auto;width:100%">
+    <p class="kicker">实习成果 · 阶段 4 / 4 · 机制展开</p>
+    <div class="stepper">
+      <span class="step-pill">阶段 1 · 基础能力建设</span>
+      <span class="step-pill">阶段 2 · 覆盖面提升与去杂质</span>
+      <span class="step-pill">阶段 3 · 产物质量检测</span>
+      <span class="step-pill on">阶段 4 · 迭代优化机制</span>
+    </div>
+    <h2 class="headline disp" style="font-size:clamp(24px,3vw,37px);margin-bottom:6px"><span class="hnum">19.</span>内外双环：verify 内层迭代 × spec-eval 外层评估</h2>
+    <p class="sub" style="font-size:15.5px;line-height:1.7;margin-bottom:10px">内层以单 cap 为单位快速修复，外层在内层全部收敛后全局精修一次并独立定级；轮次记账、护栏判定、路由决策全部由 CLI 确定性执行，LLM 只做评分与文本修改。</p>
+
+    <div class="dl-2col" style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start">
+      <!-- 双环结构图 -->
+      <div class="dl-outer">
+        <div class="dl-outer-title">外层循环 · spec-eval 驱动（里程碑触发）</div>
+        <div class="dl-step"><span class="dl-no olt">①</span><p><b>spec-eval prepare + score</b> → loop_feedback.json（per-cap：基线分 · 硬错误 · 维度弱点 · 建议动作）</p></div>
+        <div class="dl-step"><span class="dl-no olt">②</span><p><b>evalFeedback 注入 compose bundle</b>——外层反馈成为下轮生成输入</p></div>
+        <div class="dl-step" style="padding-bottom:0"><span class="dl-no olt">③</span><p><b>触发内层循环</b> ↓</p></div>
+        <div class="dl-inner">
+          <div class="dl-inner-title">内层循环 · verify 驱动（per-cap 快速迭代）</div>
+          <div class="dl-step"><span class="dl-no">A</span><p><b>信号收集</b>：verify 五维评分 + improvementHints + semantic penalties</p></div>
+          <div class="dl-step"><span class="dl-no">B</span><p><b>护栏判定</b>：max-rounds / plateau / rollback——任一命中即退出</p></div>
+          <div class="dl-step"><span class="dl-no">C</span><p><b>P0–P6 路由</b>：信号强度递减、动作成本递减，每 cap 每轮一种操作</p></div>
+          <table class="dl-rt">
+            <tr><th style="width:34px">优先级</th><th>触发条件</th><th style="width:82px">动作</th></tr>
+            <tr><td class="p">P0</td><td>存在非 warn 级 semantic penalty（确定性违规，有实据必修）</td><td class="a">targeted-fix</td></tr>
+            <tr><td class="p">P1</td><td>evalFeedback.hard_errors 非空（外层证实的事实错误）</td><td class="a">re-compose</td></tr>
+            <tr><td class="p">P2</td><td>总分 &lt; 50，或 baseline &lt; 50，或 ≥2 个维度低于满分 30%（系统性塌方）</td><td class="a">re-compose</td></tr>
+            <tr><td class="p">P3</td><td>总分 50~70 且有 must-fix hint</td><td class="a">re-compose</td></tr>
+            <tr><td class="p">P4</td><td>总分 ≥ 70 但有 must-fix hint 或维度弱点</td><td class="a">targeted-fix</td></tr>
+            <tr><td class="p">P5</td><td>总分 ≥ 70 且仅有 should-fix hint</td><td class="a">targeted-fix</td></tr>
+            <tr><td class="p">P6</td><td>以上均未触发（达标且无待修信号）</td><td class="a">pass 收敛</td></tr>
+          </table>
+          <div class="dl-step"><span class="dl-no">D</span><p><b>执行修复</b>：targeted-fix 定点修（P0/P4/P5）· re-compose 定向重写（P1–P3）</p></div>
+          <div class="dl-step"><span class="dl-no">E</span><p><b>re-verify 记账</b>：安全网 + 单调性——降分即从 .prev 备份回滚</p></div>
+          <div class="dl-exit">未收敛 <b>↩ 回到 A</b> 迭代 · P6 pass / 护栏退出 → 单 cap 收敛</div>
+        </div>
+        <div class="dl-step"><span class="dl-no olt">④</span><p>内层全部收敛 → <b>refine 全局精修一次</b>：Phase 1 per-spec 白名单精修 · Phase 2 cross-spec 协调后置终态轮；被改 cap 逐一 re-verify，降分回滚</p></div>
+        <div class="dl-step"><span class="dl-no olt">⑤</span><p><b>外层收敛判定</b>：grade A/B 且硬错误清零 → 迭代结束；未达标 → <b>loop-reset 选择性重入</b>（仅重置建议非 accept 或 draft 变化的 cap）↩ 回到 ③ 内层</p></div>
+      </div>
+      <!-- 右栏要点 -->
+      <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
+        <div class="card" style="padding:11px 13px">
+          <div class="mc-title" style="margin-bottom:5px">三层收敛判据</div>
+          <ul class="at-scenes" style="margin-top:2px">
+            <li><b>单 cap</b>：P6 pass（达标且无待修信号）或护栏退出</li>
+            <li><b>内层整体</b>：全部 cap 处于收敛态</li>
+            <li><b>外层</b>：评估 grade A/B 且硬错误清零</li>
+          </ul>
+        </div>
+        <div class="card" style="padding:11px 13px">
+          <div class="mc-title" style="margin-bottom:5px">三道护栏（CLI 确定性判定）</div>
+          <ul class="at-scenes" style="margin-top:2px">
+            <li><b>max-rounds</b>：轮次预算耗尽强制退出</li>
+            <li><b>plateau</b>：平台期检测，分数停滞即停</li>
+            <li><b>rollback</b>：re-verify 降分即从 .prev 回滚</li>
+          </ul>
+        </div>
+        <div class="card" style="padding:11px 13px">
+          <div class="mc-title" style="margin-bottom:5px">R1 实测（LAHomepage 38 cap）</div>
+          <p class="stat-note" style="font-size:13.5px;margin-top:0"><b style="color:var(--lz-orange-deep)">38/38 收敛</b>——passed 28 · rollback 9 · plateau 1；一次通过率 <b style="color:var(--lz-orange-deep)">96.97%</b>，达标轮次 median 2；修复路由 targeted-fix 61 : re-compose 0；外层三轮后终态 <b style="color:var(--lz-orange-deep)">B · 良好（82.25）</b>，见屏 17</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="pos-line" style="margin-top:6px">修复动作本身不被信任，以 re-verify 复验为准——<span class="pl-strong">可终止、不劣化、可审计</span>由机制保证而非约定</div>
+  </div>
+</section>
+
+<!-- 屏 20 · 2.5 运行开销与性能 + 2.6 其他改动点汇总 -->
+<section id="s10" class="screen">
+  <div style="max-width:1120px;margin:0 auto;width:100%">
+    <p class="kicker">实习成果 · 开销与汇总</p>
+    <h2 class="headline disp" style="font-size:clamp(24px,3vw,37px);margin-bottom:12px"><span class="hnum">20.</span>运行开销与性能 · 其他改动点</h2>
+
+    <div class="eff-head">
+      <p class="mini-kicker">运行开销 · 分环节度量口径</p>
+      <span class="eff-note">测量场 LAHomepage · 2,123 函数为覆盖率分母 · 全流程复跑 + 现场计时 · credits 手工记录</span>
+    </div>
+    <div class="eff-grid" style="grid-template-columns:.88fr 1.12fr;margin-bottom:10px">
+      <div class="stage-col">
+        <span class="stage-tag need">回填后回答三个问题</span>
+        <ul style="margin-bottom:9px">
+          <li>全流程总耗时与总 token</li>
+          <li>确定性环节与 LLM 环节的成本占比</li>
+          <li>loop 迭代边际成本相对首轮的比例</li>
+        </ul>
+        <span class="stage-tag route">已实施的成本控制</span>
+        <ul>
+          <li>确定性环节全在 CLI 本地执行，LLM 只做语义判定</li>
+          <li>增量判定复用上轮结论；选择性重入跳过合格 cap</li>
+          <li>Phase 2 后置终态轮；targeted-fix 局部修改替代整篇重写</li>
+        </ul>
+      </div>
+      <table class="mtable dense">
+        <tr><th>环节</th><th style="width:26%">耗时 / 调用 / token</th></tr>
+        <tr><td>预抽取、聚类与 nonBiz 分池（确定性）</td><td class="mtd-dim">0 次调用 · 纯 CLI 本地执行</td></tr>
+        <tr><td>nonBiz 二审（两判盲评）</td><td><span class="badge badge-brand badge-metric" title="实测：LLM 82 次（41 候选 × 2 判盲评），入 ≈47K / 出 ≈18K；CLI 3s，嵌入 21:59–22:15 编排窗口"><b>LLM 82 次</b> · CLI 3s</span></td></tr>
+        <tr><td>validate 三轮判决</td><td><span class="badge badge-brand badge-metric" title="实测：LLM 4 次（三轮判决 + 命名 1），入 ≈110K；CLI 12s，窗口 22:19–22:31（12min）"><b>LLM 4 次</b> · CLI 12s</span></td></tr>
+        <tr><td>compose 全量 cap 首轮（成本主体之一）</td><td><span class="badge badge-brand badge-metric" title="实测：首轮 ≈1h47m / 43 次，全程 4h19m32s / 118 次；入 ≈414K / 出 ≈644K（含迭代重生成）"><b>≈1h47m · 43 次</b><br>全程 4h19m · 118 次</span></td></tr>
+        <tr><td>verify 首轮（逐 cap 评分）</td><td><span class="badge badge-brand badge-metric" title="实测：≈37min，LLM 38 次（逐 cap 评分），入 ≈898K；首轮快照已归档"><b>≈37min · LLM 38 次</b></span></td></tr>
+        <tr><td>loop 迭代增量（fix / re-compose / re-verify）</td><td><span class="badge badge-brand badge-metric" title="实测：≈2h07m（自首轮 verify 起算 2h41m34s），LLM 197 次（修改 61 + 评分 61 + 重生成 75）；评分入 ≈3.40M"><b>≈2h07m · LLM 197 次</b></span></td></tr>
+        <tr><td>refine 两阶段（Phase 2 仅终态轮）</td><td><span class="badge badge-brand badge-metric" title="实测：≈3min，Phase 1 = 1 次（入 ≈286K）；Phase 2 未触发（后置终态轮）"><b>≈3min · 1 次</b><br>Phase 2 未触发</span></td></tr>
+        <tr><td>spec-eval 评估（仅第六关归属用 LLM）</td><td><span class="badge badge-brand badge-metric" title="实测：Judge 22 批并行 ≈2h49m + CLI 2min，LLM 22 次（批级）；入 ≈2.29M / 出 ≈399K"><b>22 批 · ≈2h49m</b><br>LLM 22 次 · CLI 2min</span></td></tr>
+        <tr><td>fact-doc 生成（一次性投入，跨轮复用）</td><td><span class="badge badge-pending" title="一次性投入、跨轮复用：首轮主跑复用既有 fact-doc，生成成本单独计量、不计入单轮（登记表与汇报均无该环节单独实测值）">单独计量·不计单轮</span></td></tr>
+      </table>
+    </div>
+
+    <div class="eff-head">
+      <p class="mini-kicker">其他改动点汇总</p>
+      <span class="eff-note">四阶段主线之外的非核心改进与遗留基线问题处置</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+      <div class="card" style="padding:8px 12px">
+        <div class="mc-title" style="font-size:14.5px;margin-bottom:4px">阈值相对化</div>
+        <div class="stat-note" style="font-size:13.5px;margin-top:0">cap 数量上限随输入规模与覆盖率目标推导，口径归一为函数成员数</div>
+      </div>
+      <div class="card" style="padding:8px 12px">
+        <div class="mc-title" style="font-size:14.5px;margin-bottom:4px">亲和力注入量留痕</div>
+        <div class="stat-note" style="font-size:13.5px;margin-top:0">亲和软边注入规模随 diagnostics 落盘，预留单独度量通路</div>
+      </div>
+      <div class="card" style="padding:8px 12px">
+        <div class="mc-title" style="font-size:14.5px;margin-bottom:4px">compose 产出结构基线问题</div>
+        <div class="stat-note" style="font-size:13.5px;margin-top:0">基线同一骨架套所有 cap、guards 仅 8 条；已处置为四型模板 + 17 条 guards</div>
+      </div>
+      <div class="card" style="padding:8px 12px">
+        <div class="mc-title" style="font-size:14.5px;margin-bottom:4px">spec-eval 工具链内置化</div>
+        <div class="stat-note" style="font-size:13.5px;margin-top:0">Python 工具迁入 lazspec 包，五个子命令经 CLI 透传随包分发</div>
+      </div>
+      <div class="card" style="padding:8px 12px">
+        <div class="mc-title" style="font-size:14.5px;margin-bottom:4px">verify 评分百分制改造</div>
+        <div class="stat-note" style="font-size:13.5px;margin-top:0">LLM 按维 0–100 打分、CLI 权重缩放钳制；非 warn penalty 拦截通过</div>
+      </div>
+      <div class="card" style="padding:8px 12px">
+        <div class="mc-title" style="font-size:14.5px;margin-bottom:4px">verify 评审上下文隔离</div>
+        <div class="stat-note" style="font-size:13.5px;margin-top:0">评审 subagent 每轮强制新 fork，不接触历史与上轮分数</div>
+      </div>
+      <div class="card" style="padding:8px 12px">
+        <div class="mc-title" style="font-size:14.5px;margin-bottom:4px">spec-eval 反馈信噪比治理</div>
+        <div class="stat-note" style="font-size:13.5px;margin-top:0">结构化差分输出、三方裁决退回出口、锚点回退路径加前缀</div>
+      </div>
+      <div class="card" style="padding:8px 12px">
+        <div class="mc-title" style="font-size:14.5px;margin-bottom:4px">spec-eval 增量判定</div>
+        <div class="stat-note" style="font-size:13.5px;margin-top:0">eval_manifest 记录 draft hash，未变 cap 复用上轮判定</div>
+      </div>
+      <div class="card" style="padding:8px 12px">
+        <div class="mc-title" style="font-size:14.5px;margin-bottom:4px">verify 产物诊断幂等补齐</div>
+        <div class="stat-note" style="font-size:13.5px;margin-top:0">finalize-verify 幂等补齐诊断字段，兼容 Agent 直写产物</div>
+      </div>
+      <div class="card" style="padding:8px 12px">
+        <div class="mc-title" style="font-size:14.5px;margin-bottom:4px">索引覆盖度守卫</div>
+        <div class="stat-note" style="font-size:13.5px;margin-top:0">T1 / T2 两级缺口管线前清点告警，缺席类合成占位节点</div>
+      </div>
+      <div class="card" style="padding:8px 12px">
+        <div class="mc-title" style="font-size:14.5px;margin-bottom:4px">行为链注入预算与裁决</div>
+        <div class="stat-note" style="font-size:13.5px;margin-top:0">每 cap 行为链 8 条、交互边 12 条双预算；每条链强制三选一裁决</div>
+      </div>
+      <div class="card" style="padding:8px 12px">
+        <div class="mc-title" style="font-size:14.5px;margin-bottom:4px">耦合信号</div>
+        <div class="stat-note" style="font-size:13.5px;margin-top:0">耦合警示、重归属、并入建议三类信号供 validate 作证据，阈值双档</div>
+      </div>
+    </div>
+    <p class="footlink" style="margin-top:12px;text-align:right">详见语雀 <a href="#">§2.5 运行开销</a> · <a href="#">§2.6 其他改动点</a></p>
+  </div>
+</section>
+
+<!-- ======================= 屏 18 · 2.7 技术收获与 AI 认识 ======================= -->
+<section id="s12" class="screen alt">
+  <div style="max-width:1080px;margin:0 auto;width:100%">
+    <p class="kicker">Learnings</p>
+    <h2 class="headline disp" style="margin-bottom:6px"><span class="hnum">21.</span>技术收获与 AI 认识</h2>
+    <p class="sub" style="font-size:15.5px;margin-bottom:16px">四个阶段的沉淀分两组：工程方法上的收获，以及对 AI 工程化使用的认识。</p>
+
+    <p class="mini-kicker">工程方法</p>
+    <div class="grid-4" style="margin-bottom:16px">
+      <div class="card" style="padding:14px 15px">
+        <div class="mc-title" style="margin-bottom:6px">确定性与语义的边界划分</div>
+        <div class="stat-note" style="font-size:14px">要求「每次都一样」的环节——拆分、骨架、计分、记账、路由——收回确定性代码，LLM 只在护栏内做离散语义判断</div>
+      </div>
+      <div class="card" style="padding:14px 15px">
+        <div class="mc-title" style="margin-bottom:6px">代价不对称决定设计取向</div>
+        <div class="stat-note" style="font-size:14px">误判业务类的代价高于漏判，纠错就只准单向；丢弃是覆盖率损失最大来源，边缘产物就回收再判</div>
+      </div>
+      <div class="card" style="padding:14px 15px">
+        <div class="mc-title" style="margin-bottom:6px">可复算的度量是迭代前提</div>
+        <div class="stat-note" style="font-size:14px">判定与计分分离、权重固化、逐轮状态记账——没有度量的优化只是在碰运气</div>
+      </div>
+      <div class="card" style="padding:14px 15px">
+        <div class="mc-title" style="margin-bottom:6px">显式设计「停下来」的机制</div>
+        <div class="stat-note" style="font-size:14px">轮次预算、平台期检测、回退护栏与全量记账，让迭代可终止、不劣化、可审计</div>
+      </div>
+    </div>
+
+    <p class="mini-kicker">对 AI 工程化使用的认识</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+      <div class="ai-card">
+        <div class="mc-title" style="margin-bottom:6px">从追求单次提示词最优，转向设计能容纳模型出错的系统</div>
+        <div class="stat-note" style="font-size:14.5px">模型能力随版本波动，工程约束是不随波动的那部分；单次输出不可全信，就让错误可发现、可拦截、可回滚</div>
+      </div>
+      <div class="ai-card">
+        <div class="mc-title" style="margin-bottom:6px">LLM 的泛化能力要在约束中兑现</div>
+        <div class="stat-note" style="font-size:14.5px">判定材料齐备、输出离散、结果可校验时，语义判断才稳定可用——约束不是对 LLM 的不信任，而是它发挥能力的前提</div>
+      </div>
+    </div>
+
+    <div class="pos-line"><span class="pl-strong">技术纵深</span><span class="pl-dim">：iOS 运行时分发机制（delegate、notification、service hub 等七种形态）的静态表征方法 · 图算法（LPA、连通分量、限域 BFS）在工程约束下的改造 · CLI 工具、skill 提示词与文件契约三层界面设计</span></div>
+
+    <p class="footlink" style="margin-top:14px;text-align:right">详见语雀 <a href="#">§2.7 技术收获与 AI 认识</a></p>
+  </div>
+</section>
+
+<!-- ======================= 屏 19 · 自我总结与交流问题（已填充） ======================= -->
+<section id="s13" class="screen">
+  <div style="max-width:1120px;margin:0 auto;width:100%">
+    <p class="kicker">Reflection · 自我总结</p>
+    <h2 class="headline disp" style="font-size:clamp(26px,3.2vw,39px);margin-bottom:6px"><span class="hnum">22.</span>自我总结与交流问题</h2>
+    <p class="sub" style="font-size:15.5px;line-height:1.7;margin-bottom:12px">收获以可验证的产出为据，不足指向具体行为；三个交流问题，希望听到评委与导师的判断与建议。</p>
+
+    <p class="mini-kicker">实习收获</p>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px">
+      <div class="card" style="padding:13px 15px">
+        <div class="mc-title" style="margin-bottom:6px">一条工具链的完整负责</div>
+        <div class="stat-note" style="font-size:14px;margin-top:0">接手时覆盖率只有 52.55% 的骨架，四个阶段落地 28 个增量 commit（lazspec 16 / plugin 12）与两个 skill——图算法、CLI、评估工具、提示词约束四类形态都实际写过</div>
+      </div>
+      <div class="card" style="padding:13px 15px">
+        <div class="mc-title" style="margin-bottom:6px">AI 工程的实战手感</div>
+        <div class="stat-note" style="font-size:14px;margin-top:0">不是调提示词出 Demo，而是把 LLM 嵌进一条可验收的流水线：13 条判据配二审、百分制评分、双层 loop 收敛，每个语义判断环节都有确定性校验兜底</div>
+      </div>
+      <div class="card" style="padding:13px 15px">
+        <div class="mc-title" style="margin-bottom:6px">可复算的质量习惯</div>
+        <div class="stat-note" style="font-size:14px;margin-top:0">测试与核心代码行数比约 1.06 : 1；每个改进点登记指标口径与验证手段，「改了有没有变好」用数字回答</div>
+      </div>
+    </div>
+
+    <p class="mini-kicker">不足与待补</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+      <div class="card" style="padding:12px 15px">
+        <div class="mc-title" style="margin-bottom:5px">业务理解隔着代码一层</div>
+        <div class="stat-note" style="font-size:14px;margin-top:0">对首页模块的认识来自 codegraph 索引与静态分析产物，而非真实需求迭代的参与；业务场景与大促节奏的理解还停在表面</div>
+      </div>
+      <div class="card" style="padding:12px 15px">
+        <div class="mc-title" style="margin-bottom:5px">实操与协作面偏窄</div>
+        <div class="stat-note" style="font-size:14px;margin-top:0">工作对象是工具链与代码库：真机调试、线上监控、负反馈排查练得不多，与 PD、测试及其他域开发的直接协同也有限</div>
+      </div>
+    </div>
+
+    <p class="mini-kicker">交流问题 · 想请教的判断与建议</p>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+      <div class="ai-card">
+        <div class="mc-title" style="margin-bottom:6px">项目后续改进方向的优先级</div>
+        <div class="stat-note" style="font-size:14.5px">用消融实验量化各语义环节的实际收益、判决按置信度分层送审、spec 随版本迭代保鲜、推广到其他业务域时如何收敛配置——几项改进的落地顺序，想听评委与导师的判断</div>
+      </div>
+      <div class="ai-card">
+        <div class="mc-title" style="margin-bottom:6px">与下游测试框架的对接契约</div>
+        <div class="stat-note" style="font-size:14.5px">backfill 产出的 Scenario 是下游测试用例生成的行为依据：场景写多细、锚点定多准才够用，spec 变更怎么同步成用例更新，覆盖口径怎么对齐——希望与测试框架侧当面拉齐</div>
+      </div>
+      <div class="ai-card">
+        <div class="mc-title" style="margin-bottom:6px">职业成长路径的建议</div>
+        <div class="stat-note" style="font-size:14.5px">积累集中在工具链与 AI 工程一侧，客户端业务基本功仍是短板——纵深与广度按什么节奏补齐、这个方向在团队内如何成长，想请各位老师结合经历给些建议</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 屏 20 · 未来计划 + 致谢（已填充） ======================= -->
+<section id="s14" class="screen alt glow">
+  <div style="max-width:1120px;margin:0 auto;width:100%">
+    <p class="kicker">Next & Thanks</p>
+    <h2 class="headline disp" style="font-size:clamp(26px,3.2vw,39px);margin-bottom:6px"><span class="hnum">23.</span>未来计划 · 致谢</h2>
+    <p class="sub" style="font-size:15.5px;line-height:1.7;margin-bottom:14px">四条线索：项目继续完善，AI 工程意识练成本能，协作半径扩出去，业务这一课补上。</p>
+
+    <div class="grid-4" style="margin-bottom:18px">
+      <div class="card" style="padding:14px 15px">
+        <div class="mc-title" style="margin-bottom:6px">完善 backfill 项目</div>
+        <div class="stat-note" style="font-size:14px;margin-top:0">集中测量回填后，按成本数据排定消融实验与分层送审的先后顺序；落地 spec 保鲜机制；与下游测试框架对齐输入约定，从「能生成」走到「日常可用」</div>
+      </div>
+      <div class="card" style="padding:14px 15px">
+        <div class="mc-title" style="margin-bottom:6px">Agent 开发意识</div>
+        <div class="stat-note" style="font-size:14px;margin-top:0">从用 AI 完成任务，转向设计 AI 参与的系统：工具界面、上下文组织、护栏与兜底；把 backfill 验证过的做法（评审时隔离上下文、划定确定性边界）沉淀为可复用的设计原则</div>
+      </div>
+      <div class="card" style="padding:14px 15px">
+        <div class="mc-title" style="margin-bottom:6px">团队协调与表达</div>
+        <div class="stat-note" style="font-size:14px;margin-top:0">承接需要与 PD、测试、服务端协同的需求，练习面向不同角色表达同一份方案，从独立完成任务走向协同推进</div>
+      </div>
+      <div class="card" style="padding:14px 15px">
+        <div class="mc-title" style="margin-bottom:6px">移动端业务认识</div>
+        <div class="stat-note" style="font-size:14px;margin-top:0">跟进首页与推荐的业务迭代，理解大促节奏与核心业务指标；把代码结构认识落到真机体验与业务数据上，补上代码之外的一课</div>
+      </div>
+    </div>
+
+    <div class="card" style="max-width:880px;margin:0 auto;text-align:center;padding:22px 30px">
+      <p class="mini-kicker" style="text-align:center;margin-bottom:10px">致谢</p>
+      <p style="margin:0;font-size:16px;line-height:2;color:var(--ink)">感谢 Lazada Mobile Tech 团队把一条完整工具链交给一名实习生负责；感谢主管静古在方向上的放手与把关，感谢导师澎少在日常开发中的细致指导，感谢师兄们在方案评审与问题排查上的支持。三个月的实习集中在工具链一侧；转正之后，我会继续把 backfill 完善好、把验证过的 AI 工程方法练成本能，也会走进真实业务需求，尽快补上业务与协作的课，争取尽早独立承接完整的业务迭代。以上是我的全部汇报，恳请各位评委、各位老师批评指正，谢谢大家。</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+/* ============ Mermaid 初始化 + 无网络降级（通用机制：回填图表时在 pre.mermaid 旁放置 .mermaid-fb 降级容器即可） ============ */
+(function(){
+  if (window.mermaid) {
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'base',
+      flowchart: { curve: 'basis' },
+      themeVariables: {
+        darkMode: false,
+        background: '#FFFFFF',
+        primaryColor: '#FFF1E7',
+        primaryTextColor: '#23283D',
+        primaryBorderColor: '#F5B896',
+        lineColor: '#9BA0B3',
+        fontFamily: '"Noto Sans SC","PingFang SC",sans-serif',
+        fontSize: '14px',
+        /* 与 MD 侧标准 init 模板（四阶段写作框架 §2.3 第 5 条）对齐的扩展变量 */
+        edgeLabelBackground: '#FFFFFF',
+        clusterBkg: '#FAF7F4',
+        clusterBorder: '#EDE8E4',
+        titleColor: '#23283D',
+        actorBkg: '#FFF1E7',
+        actorBorder: '#F5B896',
+        actorTextColor: '#23283D',
+        actorLineColor: '#F5B896',
+        signalColor: '#9BA0B3',
+        signalTextColor: '#23283D',
+        noteBkgColor: '#FFF8F2',
+        noteBorderColor: '#F5B896',
+        noteTextColor: '#23283D',
+        labelBoxBkgColor: '#FFFFFF',
+        labelTextColor: '#23283D'
+      }
+    });
+  } else {
+    // CDN 加载失败：隐藏 mermaid 源码块，显示同卡片内的 .mermaid-fb 降级容器，不阻塞文字阅读
+    document.querySelectorAll('pre.mermaid').forEach(function(m){ m.style.display = 'none'; });
+    document.querySelectorAll('.mermaid-fb').forEach(function(f){ f.style.display = 'grid'; });
+  }
+})();
+
+/* ============ 键盘翻页：↑↓ / PgUp / PgDn ============ */
+(function(){
+  var sections = Array.prototype.slice.call(document.querySelectorAll('main > section'));
+  function currentIndex(){
+    var mid = window.innerHeight / 2, best = 0, bestDist = Infinity;
+    sections.forEach(function(s, i){
+      var r = s.getBoundingClientRect();
+      var d = Math.abs(r.top + r.height/2 - mid);
+      if (d < bestDist){ bestDist = d; best = i; }
+    });
+    return best;
+  }
+  document.addEventListener('keydown', function(e){
+    var down = (e.key === 'ArrowDown' || e.key === 'PageDown');
+    var up   = (e.key === 'ArrowUp'   || e.key === 'PageUp');
+    if (!down && !up) return;
+    e.preventDefault();
+    var i = currentIndex();
+    var next = down ? Math.min(i + 1, sections.length - 1) : Math.max(i - 1, 0);
+    sections[next].scrollIntoView({ behavior: 'smooth' });
+  });
+})();
+
+/* ============ 顶部导航当前屏高亮 ============ */
+(function(){
+  var links = Array.prototype.slice.call(document.querySelectorAll('#topnav a'));
+  var map = {};
+  links.forEach(function(a){ map[a.getAttribute('href').slice(1)] = a; });
+  if (!('IntersectionObserver' in window)) return;
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting){
+        links.forEach(function(a){ a.classList.remove('active'); });
+        var a = map[en.target.id];
+        if (a){
+          a.classList.add('active');
+          a.scrollIntoView({ block:'nearest', inline:'nearest' });
+        }
+      }
+    });
+  }, { threshold: 0.55 });
+  document.querySelectorAll('main > section').forEach(function(s){ io.observe(s); });
+})();
+</script>
+
+</body>
+</html>
+
